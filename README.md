@@ -4,7 +4,7 @@ A short film that starts with real phone footage of an empty 30 cm glass cube an
 
 Built with Claude Fable 5.2 as a demonstration that whatever you can imagine, you can build.
 
-**Status:** in progress. The ten designs are approved by the owner; a rough cut of the first 1 min 41 s is in `review/04_draft_partial.mp4`; the full-quality render is next. `tasks/todo.md` shows where things stand.
+**The film:** [`output/aquarium_dream.mp4`](output/aquarium_dream.mp4), 1 min 55 s, 1080x1920, with sound. It passes every automated check in `src/qa/checks.py` and is with the owner for a final look.
 
 ![The ten designs in film order: Iwagumi, Dutch garden, Mountain, Forest, Riverbed, Jungle, Blackwater, Lotus pond, Cove, Floating Islands](review/03_design_all.jpg)
 
@@ -18,7 +18,7 @@ Each of these is the same filmed tank. Below the waterline everything is rendere
 4. **Tank.** A glass shell with real absorption (clear face-on, green edge-on), a water body whose surface is the sum of wave trains spreading from one corner and bouncing off the glass, and ten small LED sources where the real lamp's chips are, the middle two carrying most of the output (`src/blender/tank.py`, `src/blender/build.py`).
 5. **Scapes.** Each of the ten is one Python module that lays out substrate, scanned stone, generated driftwood and plants, and animals (`src/blender/scapes/`). The kit they share is described in `src/blender/README.md`.
 6. **Life.** One shoal of twelve neon tetras is simulated once for the whole film (`src/sim/school.py`) and posed identically in every scape, so the fish hold their course while one scape dissolves into the next. Each scape declares the open water the shoal may use, and every build reports any fish that comes within 11 mm of scenery; the fish, a red cherry shrimp and a nerite snail are meshes built and posed by code (`src/blender/fish.py`, `shrimp.py`, `snail.py`).
-7. **The awakening.** The water level is animated in the scene; scape materials are invisible above a height that follows the surface, so the first scape appears beneath the rising water (`src/timeline.py`).
+7. **The awakening.** The water level is animated in the scene; scape materials are invisible above a height that follows the surface, so the first scape appears beneath the rising water (`src/timeline.py`). The cut from footage to the still plate carries the last filmed frame's own detail and grain for a few frames, and the first rendered frames ease in over the filmed tank, so neither hand-over shows as a step.
 8. **Camera move.** Once the first scape is established the camera eases into a slow push-in and drift, and returns to the filmed position before the end (`src/camera_move.py`).
 9. **Composite.** While the camera is parked, everything the water does not touch comes straight from the filmed frame; only the wet part of the tank is rendered. Renders go through one invertible display transform shared with the plate, then get the phone's sharpening and grain measured from the footage (`src/colour.py`, `src/comp/composite.py`).
 10. **Assembly.** The timeline in `config/timeline.json` drives captions, transitions and the encode (`src/comp/assemble.py`), with a synthesised soundtrack (`src/comp/audio.py`). A transition is a slow dissolve: because the shoal is the same in both scapes, the fish stay solid and on course while the scape changes around them.
@@ -33,7 +33,8 @@ Each of these is the same filmed tank. Below the waterline everything is rendere
 | `config/` | Timeline and captions, solved camera, measured room, asset list |
 | `footage/` | The starting clip, audio removed |
 | `src/plate/`, `src/blender/`, `src/sim/`, `src/comp/`, `src/qa/` | The pipeline, in the order above |
-| `review/` | Stills posted for feedback along the way |
+| `review/` | Stills and clips posted for feedback along the way |
+| `output/` | The finished film |
 | `assets/` | Asset manifest and the caption font |
 
 Heavy intermediates (downloaded scans, frame sequences) are kept outside the repo in the work directory named in `config/paths.json`.
@@ -58,13 +59,15 @@ One still, then the film:
 ```powershell
 .\render.ps1 -Scape 01_iwagumi -Frame 800 -Quality preview -Name look
 python src/comp/assemble.py --needs        # frame ranges each scape must be rendered for
-blender -b --python src/blender/build.py -- --scape 01_iwagumi --frames 568-967 --outdir <work>\renders\01_iwagumi --quality final
+python src/render_all.py --quality super    # every scape in film order, one after another
 python src/comp/audio.py
 python src/comp/assemble.py --out output/aquarium_dream.mp4
 python src/qa/checks.py
 ```
 
-Sequence renders skip frames that already exist, so they can be stopped and resumed. Every Blender render takes a machine-wide lock, so renders started side by side queue instead of overlapping.
+`--quality super` renders at twice the film's size (2160x3840) and the compositor averages it down, which is where the fine detail in plants, sand and fish comes from. The film's 3,260 rendered frames took about 84 hours on a laptop RTX 4060 (65 to 130 seconds a frame, depending on the scape).
+
+Sequence renders skip frames that already exist, so they can be stopped and resumed; this render was interrupted seven times and lost no frames. Every Blender render takes a machine-wide lock, so renders started side by side queue instead of overlapping. `assemble.py --range first-last` writes one section of the film, so a change to captions or transitions only needs the affected sections re-assembled and joined with ffmpeg's concat.
 
 ## How real is it
 

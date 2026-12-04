@@ -50,11 +50,11 @@ The machine-readable ledger is `progress_tracking.json`. This file is the human 
 - [x] T5.6 Rough cut reviewed by the owner (partial cut; feedback applied). **Gate 3 (owner)**
 
 ## Phase 6: final render
-- [ ] T6.1 Full-quality render at double size, scaled down (about 80 to 115 hours)
-- [ ] T6.2 Final composite and automated QA
+- [x] T6.1 Full-quality render at double size, scaled down (3,260 frames, about 84 hours of rendering, finished 2026-12-05)
+- [x] T6.2 Final composite and automated QA (output/aquarium_dream.mp4, eleven film checks pass)
 
 ## Phase 7: delivery
-- [ ] T7.1 README
+- [x] T7.1 README
 - [ ] T7.2 Final video. **Gate 4 (owner)**
 - [ ] T7.3 Release, lessons, playbook entry, remove heartbeat
 

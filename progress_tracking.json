@@ -306,7 +306,7 @@
       "phase": 6,
       "title": "Final composite and automated QA (src/qa/checks.py all green)",
       "status": "done",
-      "commit": null,
+      "commit": "f2170cf",
       "next_action": "DONE 2026-12-05: output/aquarium_dream.mp4 (115.0 s, 1080x1920, 70.9 MB, sound). All eleven film checks pass (V1-V7, R2, R3/R4, P4, P5). The first run failed two: V3 (the cut from footage to plate at frame 499 stepped in fine texture) and V6 (the credit was on screen under half a second and too faint). Fixed in the assembler only, no frame re-rendered: the last filmed frame's fine detail and grain ease out over 10 frames (FINE_FRAMES), the first rendered frames ease in over 24 frames (HANDOVER) so the bed no longer pops in at frame 568, the closing caption now runs 3290-3370 and the credit 3372-3450, and the credit is size 28 weight 400. Assembled in seven parts in the foreground (three parallel background parts were stopped by the low-memory guard within a minute); parts are <work>/qa_scratch/final_p1..p7.mp4, list final_list.txt."
     },
     {
@@ -314,7 +314,7 @@
       "phase": 7,
       "title": "README with reproduction steps and stills",
       "status": "done",
-      "commit": null,
+      "commit": "f2170cf",
       "next_action": "README final pass done 2026-12-05: links the film, documents render_all.py --quality super, the render time and assembling in sections."
     },
     {
@@ -323,7 +323,7 @@
       "title": "Final video posted for Gate 4",
       "status": "in_progress",
       "commit": null,
-      "next_action": "Final film sent to the owner 2026-12-05 for Gate 4. Waiting for their reply. Caption, sound and transition changes need only re-assembly (minutes); fish, scene or lighting changes need re-rendering (hours per scape)."
+      "next_action": "Final film sent to the owner 2026-12-05 for Gate 4 as a 27.6 MB preview copy (the 67.6 MiB master is over the 30 MiB sending limit; the master is output/aquarium_dream.mp4, committed and pushed at f2170cf). Waiting for their reply; the heartbeat was removed because nothing else can move. Caption, sound and transition changes need only re-assembly (minutes); fish, scene or lighting changes need re-rendering (hours per scape). After approval: T7.3 (GitHub Release with the film attached, lessons, Pattern AM playbook, restore the laptop's sleep setting, fill remaining ledger hashes)."
     },
     {
       "id": "T7.3",

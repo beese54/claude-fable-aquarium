@@ -92,6 +92,8 @@ def scape_frame(scape, n, grain=True):
 
 _settle = {}
 SETTLE_FRAMES = 45
+FINE_FRAMES = 10          # frames over which the last filmed frame's fine detail and grain ease out
+HANDOVER = 24             # frames over which the first rendered scene eases in over the filmed tank
 
 
 def settle_offset(first_plate_frame):
@@ -109,18 +111,26 @@ def settle_offset(first_plate_frame):
         else:
             d = last.astype(np.float32) / 255.0 - comp.lit_plate()
             _settle["d"] = cv2.GaussianBlur(d, (0, 0), 18)
+            _settle["fine"] = d - _settle["d"]
     return _settle["d"]
 
 
 def plate_frame(n, grain=True, hold_start=None):
     out = comp.lit_plate()
+    fine = 0.0
     if hold_start is not None and n - hold_start < SETTLE_FRAMES:
         d = settle_offset(hold_start)
         if d is not None:
             out = out + d * (1.0 - _smooth(0, SETTLE_FRAMES, n - hold_start + 1))
+            # The last filmed frame's own fine detail and grain ease out over the first
+            # few frames while the plate's grain eases in, so the cut has no step in texture.
+            fine = 1.0 - _smooth(-2, FINE_FRAMES, n - hold_start)
+            if fine > 0:
+                out = out + _settle["fine"] * fine
     if grain:
         luma = 0.0722 * out[..., 0] + 0.7152 * out[..., 1] + 0.2126 * out[..., 2]
-        out = np.clip(out + comp.grain(out.shape, luma, np.random.default_rng(n)), 0, 1)
+        g = comp.grain(out.shape, luma, np.random.default_rng(n))
+        out = np.clip(out + g * float(np.sqrt(max(0.0, 1.0 - fine * fine))), 0, 1)
     return out
 
 
@@ -226,7 +236,8 @@ _caption_cache = {}
 # small capitals alone.
 LEAD_SIZE, LEAD_Y = 98, 1566
 REST_SIZE, REST_Y, REST_TRACK = 31, 1634, 0.36          # tracking in ems
-CREDIT_SIZE, CREDIT_Y, CREDIT_TRACK = 25, 1604, 0.42
+CREDIT_SIZE, CREDIT_Y, CREDIT_TRACK = 28, 1604, 0.42
+CREDIT_WEIGHT = 400                                      # the credit stands alone, so it is a step heavier than the capitals under a lead
 TRACK_IN = 0.26                                          # extra tracking at the first frame
 REVEAL = 26                                              # frames the capitals take to draw together
 
@@ -280,14 +291,14 @@ def caption_layer(c, k):
             if w > W - 140:                                   # never run off the frame
                 font = _font(italic=True, size=int(LEAD_SIZE * (W - 140) / w), weight=400)
             d.text((W / 2, LEAD_Y), lead, font=font, fill=255, anchor="ms")
-            size, y, track = REST_SIZE, REST_Y, REST_TRACK
+            size, y, track, weight = REST_SIZE, REST_Y, REST_TRACK, 300
         else:
-            size, y, track = CREDIT_SIZE, CREDIT_Y, CREDIT_TRACK
-        font = _jost(size)
+            size, y, track, weight = CREDIT_SIZE, CREDIT_Y, CREDIT_TRACK, CREDIT_WEIGHT
+        font = _jost(size, weight)
         d = ImageDraw.Draw(b)
         probe = sum(d.textlength(ch, font=font) for ch in rest) + (track + TRACK_IN) * size * (len(rest) - 1)
         if probe > W - 110:
-            font = _jost(int(size * (W - 110) / probe))
+            font = _jost(int(size * (W - 110) / probe), weight)
         _tracked(d, rest, font, y, track + spread)
         _caption_cache[key] = (np.asarray(a, np.float32) / 255.0, np.asarray(b, np.float32) / 255.0)
     return _caption_cache[key]
@@ -354,7 +365,15 @@ class Film:
             if "rise" in s:
                 # The awakening is not a blend: water rises in the scene itself and
                 # the compositor follows the waterline. Before it starts, the lamp swells.
-                img = plate_frame(n) if n < s["rise"][0] else scape_frame(s["to"], n)
+                # The scene's first frames ease in over the filmed tank, so the bed does not
+                # pop into an empty tank in one frame (same grain seed on both sides).
+                into = _smooth(s["rise"][0] - 1, s["rise"][0] + HANDOVER, n)
+                if into <= 0:
+                    img = plate_frame(n)
+                elif into >= 1:
+                    img = scape_frame(s["to"], n)
+                else:
+                    img = plate_frame(n) * (1 - into) + scape_frame(s["to"], n) * into
                 pulse = timeline.lamp_pulse(n)
                 if pulse > 0:
                     img = np.clip(img + lamp_glow()[..., None] * (0.22 * pulse) * np.array([1.0, 0.97, 0.93], np.float32), 0, 1)

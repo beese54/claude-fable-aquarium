@@ -38,7 +38,7 @@
     {"text": "Imagine a pond in bloom.", "start": 2515, "end": 2585, "lead": "Imagine"},
     {"text": "Imagine a hidden cove.", "start": 2785, "end": 2855, "lead": "Imagine"},
     {"text": "Imagine the impossible.", "start": 3055, "end": 3125, "lead": "Imagine"},
-    {"text": "Whatever you can imagine, you can build.", "start": 3335, "end": 3402, "lead": "Whatever you can imagine"},
-    {"text": "Created with Claude Fable 5.2", "start": 3402, "end": 3450}
+    {"text": "Whatever you can imagine, you can build.", "start": 3290, "end": 3370, "lead": "Whatever you can imagine"},
+    {"text": "Created with Claude Fable 5.2", "start": 3372, "end": 3450}
   ]
 }

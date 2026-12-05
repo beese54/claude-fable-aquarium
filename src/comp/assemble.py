@@ -82,12 +82,13 @@ def placeholder(label):
     return img
 
 
-def scape_frame(scape, n, grain=True):
+def scape_frame(scape, n, grain=True, window=None):
+    """window: (centre x, centre y, zoom) for a closer framing; see composite()."""
     lin = render_linear(scape, n)
     if lin is None:
         return placeholder(scape)
     return comp.composite(lin, level_mm=timeline.water_level_mm(n, scape), seed=n, add_grain=grain,
-                          plate_weight=1.0 - camera_move.render_weight(n), frame=n)
+                          plate_weight=1.0 - camera_move.render_weight(n), frame=n, window=window)
 
 
 _settle = {}

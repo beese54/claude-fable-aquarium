@@ -119,8 +119,48 @@ def unsharp(img, radius=1.1, amount=0.45):
     return img + amount * (img - cv2.GaussianBlur(img, (0, 0), radius))
 
 
-def composite(render_linear, level_mm=268.0, seed=0, use_plate=True, add_grain=True, plate_weight=1.0, frame=None):
-    """render_linear: HxWx3 BGR scene-linear float. Returns HxWx3 BGR display float in 0..1."""
+def window_rect(window):
+    """(x0, y0, w, h) in film pixels of a close framing given as (centre x, centre y, zoom), kept inside the frame."""
+    cx, cy, z = window
+    w, h = W / z, H / z
+    x0 = min(max(cx - w / 2, 0.0), W - w)
+    y0 = min(max(cy - h / 2, 0.0), H - h)
+    return x0, y0, w, h
+
+
+def crop_zoom(img, window, scale=1.0):
+    """Cut the close framing out of img (which is `scale` times the film's size) and bring it to the film's size."""
+    x0, y0, w, h = window_rect(window)
+    M = np.array([[w * scale / W, 0, x0 * scale + (w * scale / W - 1) / 2],
+                  [0, h * scale / H, y0 * scale + (h * scale / H - 1) / 2]], np.float32)
+    shrink = w * scale > W
+    if shrink:
+        # more source pixels than output pixels: average, do not sample
+        xa, ya = int(round(x0 * scale)), int(round(y0 * scale))
+        xb, yb = int(round((x0 + w) * scale)), int(round((y0 + h) * scale))
+        return cv2.resize(img[ya:yb, xa:xb], (W, H), interpolation=cv2.INTER_AREA)
+    return cv2.warpAffine(img, M, (W, H), flags=cv2.INTER_CUBIC | cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REPLICATE)
+
+
+def composite(render_linear, level_mm=268.0, seed=0, use_plate=True, add_grain=True, plate_weight=1.0, frame=None, window=None):
+    """render_linear: HxWx3 BGR scene-linear float. Returns HxWx3 BGR display float in 0..1.
+
+    window: (centre x, centre y, zoom) for a closer framing, in film pixels. It is cut from the
+    render at its own size, so a render made at twice the film's size gives a 2x close-up with
+    no enlargement. Only where the render carries the whole frame (plate_weight 0)."""
+    if window is not None and plate_weight <= 0:
+        scale = render_linear.shape[1] / W
+        disp = colour.linear_to_display(crop_zoom(render_linear, window, scale).astype(np.float64)).astype(np.float32)
+        out = unsharp(disp)
+        fill = min(1.0, max(0.0, (level_mm - 39.0) / 229.0))
+        if fill > 0:
+            k = (SPILL_DIM * fill) * crop_zoom(spill_matte(frame), window)[..., None]
+            out = out * (1.0 - k * np.array([1.05, 0.97, 1.04], np.float32))
+        out = np.clip(out, 0, 1)
+        if add_grain:
+            luma = 0.0722 * out[..., 0] + 0.7152 * out[..., 1] + 0.2126 * out[..., 2]
+            out = np.clip(out + grain(out.shape, luma, np.random.default_rng(seed)), 0, 1)
+        return out
     if render_linear.shape[:2] != (H, W):
         # rendered larger than the film (quality "super"): average down in linear light
         render_linear = cv2.resize(render_linear, (W, H), interpolation=cv2.INTER_AREA)

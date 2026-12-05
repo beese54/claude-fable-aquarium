@@ -1,0 +1,224 @@
+{
+  "fps": 30,
+  "safe": {
+    "x": [
+      80,
+      1000
+    ],
+    "y": [
+      285,
+      1560
+    ]
+  },
+  "crop45_top": 232,
+  "names": {
+    "01_iwagumi": "Iwagumi",
+    "02_dutch": "Dutch garden",
+    "06_mountain": "Mountain",
+    "03_forest": "Forest",
+    "09_riverbed": "Riverbed",
+    "07_jungle": "Jungle",
+    "04_blackwater": "Blackwater",
+    "10_lotus": "Lotus pond",
+    "08_cove": "Cove",
+    "05_floating": "Floating Islands"
+  },
+  "hook": [
+    {
+      "id": "cold",
+      "src": "02_dutch",
+      "from": 1110,
+      "to": 1146,
+      "frames": 36,
+      "window": [
+        720,
+        878,
+        1.7
+      ],
+      "window_to": [
+        720,
+        878,
+        1.82
+      ]
+    },
+    {
+      "id": "hands",
+      "src": "intro",
+      "from": 150,
+      "to": 318,
+      "frames": 30,
+      "cut": "flare"
+    },
+    {
+      "id": "wait",
+      "src": "intro",
+      "from": 318,
+      "to": 414,
+      "frames": 4
+    },
+    {
+      "id": "light",
+      "src": "intro",
+      "from": 414,
+      "to": 446,
+      "frames": 16
+    },
+    {
+      "id": "settle",
+      "src": "intro",
+      "from": 446,
+      "to": 499,
+      "frames": 8
+    },
+    {
+      "id": "rise",
+      "src": "film",
+      "from": 560,
+      "to": 692,
+      "frames": 44
+    },
+    {
+      "id": "01_iwagumi",
+      "src": "01_iwagumi",
+      "from": 692,
+      "to": 722,
+      "frames": 30,
+      "label": true
+    }
+  ],
+  "montage": [
+    [
+      "02_dutch",
+      1040
+    ],
+    [
+      "09_riverbed",
+      1850
+    ],
+    [
+      "07_jungle",
+      2110
+    ],
+    [
+      "06_mountain",
+      1300
+    ],
+    [
+      "04_blackwater",
+      2360
+    ],
+    [
+      "10_lotus",
+      2640
+    ],
+    [
+      "03_forest",
+      1560
+    ],
+    [
+      "08_cove",
+      2890
+    ]
+  ],
+  "beat": 30,
+  "finale": [
+    "05_floating",
+    3200
+  ],
+  "payoff": {
+    "label_frames": 30,
+    "lines": [
+      "Whatever you can imagine,",
+      "you can build."
+    ],
+    "lines_at": 34,
+    "lines_for": 44,
+    "credit": "Built with Claude Fable 5.2",
+    "credit_at": 82,
+    "credit_for": 48
+  },
+  "versions": {
+    "a": {
+      "texts": [
+        {
+          "style": "lead",
+          "ink": "light",
+          "text": "I didn’t build this aquarium.",
+          "from": [
+            "cold",
+            0
+          ],
+          "to": [
+            "hands",
+            0
+          ]
+        },
+        {
+          "style": "lead",
+          "text": "I filmed an empty tank.",
+          "from": [
+            "hands",
+            1
+          ],
+          "to": [
+            "light",
+            2
+          ]
+        },
+        {
+          "style": "lead",
+          "text": "Claude built ten worlds in it.",
+          "from": [
+            "light",
+            12
+          ],
+          "to": [
+            "01_iwagumi",
+            -1
+          ]
+        }
+      ]
+    },
+    "b": {
+      "texts": [
+        {
+          "style": "lead",
+          "ink": "light",
+          "text": "This aquarium doesn’t exist.",
+          "from": [
+            "cold",
+            0
+          ],
+          "to": [
+            "hands",
+            0
+          ]
+        },
+        {
+          "style": "lead",
+          "text": "The tank is real.",
+          "from": [
+            "hands",
+            1
+          ],
+          "to": [
+            "light",
+            2
+          ]
+        },
+        {
+          "style": "lead",
+          "text": "Claude built ten worlds in it.",
+          "from": [
+            "light",
+            12
+          ],
+          "to": [
+            "01_iwagumi",
+            -1
+          ]
+        }
+      ]
+    }
+  }
+}

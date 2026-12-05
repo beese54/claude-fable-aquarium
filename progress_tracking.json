@@ -1,7 +1,7 @@
 ﻿{
   "project": "Aquarium Dream",
   "how_to_resume": "Read PROMPT.md, then this file. Find the first task whose status is not done, read its next_action, do it, verify, set status and commit hash, commit and push. Gates marked owner need the owner's reply before the tasks listed in blocks may start; everything else continues.",
-  "updated": "2026-11-28",
+  "updated": "2026-12-05",
   "gates": {
     "G1_look_test": {
       "status": "superseded by the owner's feedback on the design stills (2026-11-28)",
@@ -31,6 +31,12 @@
     },
     "G4_final_video": {
       "status": "pending",
+      "blocks": [
+        "T7.3"
+      ]
+    },
+    "G4_final_film": {
+      "status": "v1 (commit f2170cf) approved by the owner on 2026-12-05 (\"The full video is great\"). Phase 8 improvements were asked for in the same message; the release waits for them.",
       "blocks": [
         "T7.3"
       ]
@@ -321,9 +327,9 @@
       "id": "T7.2",
       "phase": 7,
       "title": "Final video posted for Gate 4",
-      "status": "in_progress",
-      "commit": null,
-      "next_action": "Final film sent to the owner 2026-12-05 for Gate 4 as a 27.6 MB preview copy (the 67.6 MiB master is over the 30 MiB sending limit; the master is output/aquarium_dream.mp4, committed and pushed at f2170cf). Waiting for their reply; the heartbeat was removed because nothing else can move. Caption, sound and transition changes need only re-assembly (minutes); fish, scene or lighting changes need re-rendering (hours per scape). After approval: T7.3 (GitHub Release with the film attached, lessons, Pattern AM playbook, restore the laptop's sleep setting, fill remaining ledger hashes)."
+      "status": "done",
+      "commit": "f2170cf",
+      "next_action": "Gate 4: on 2026-12-05 the owner wrote \"The full video is great\" about the film of commit f2170cf (v1), and asked for phase 8: score it, improve it until it scores 8/10, and cut a 10 to 20 second LinkedIn short. v1 stays the approved film until a blind side-by-side prefers a later version."
     },
     {
       "id": "T7.3",
@@ -331,7 +337,55 @@
       "title": "GitHub Release, lessons, Pattern AM playbook entry, remove heartbeat",
       "status": "todo",
       "commit": null,
-      "next_action": "blocked until G4"
+      "next_action": "After phase 8 and the owner's final OK: GitHub Release with the film attached, lessons, Pattern AM playbook, restore the laptop's sleep setting, fill remaining ledger hashes."
+    },
+    {
+      "id": "T8.1",
+      "phase": 8,
+      "title": "Baseline scorecard for the film (rubric, two independent judges)",
+      "status": "todo",
+      "commit": null,
+      "next_action": "Build the evidence pack from output/aquarium_dream.mp4, run two fresh judges, write review/scorecard.md."
+    },
+    {
+      "id": "T8.2",
+      "phase": 8,
+      "title": "LinkedIn short, versions A and B, 9:16 and 4:5, judged to 8",
+      "status": "todo",
+      "commit": null,
+      "next_action": "config/short.json, src/comp/short.py, short checks; stills first, render, check the file, judge, fix the lowest criterion."
+    },
+    {
+      "id": "T8.3",
+      "phase": 8,
+      "title": "Film round 1, editing only: tightened opening, phone-readable captions, sound re-timed",
+      "status": "todo",
+      "commit": null,
+      "next_action": "timeline 'edit' list mapping output frames to source frames; captions; audio; QA checks follow the map; judge."
+    },
+    {
+      "id": "T8.4",
+      "phase": 8,
+      "title": "Helper-render test on Iwagumi (fish matte, ripple light) and blind A/B",
+      "status": "todo",
+      "commit": null,
+      "next_action": "Only if believability holds the score under 8. Measure seconds per frame; roll out only if the treated clip wins."
+    },
+    {
+      "id": "T8.5",
+      "phase": 8,
+      "title": "Helper renders for all scapes and composite treatment",
+      "status": "todo",
+      "commit": null,
+      "next_action": "Blocked on T8.4 winning. One Blender job at a time; guard restarts allowed with the 4 GB check (owner, 2026-12-05)."
+    },
+    {
+      "id": "T8.6",
+      "phase": 8,
+      "title": "Final assembly, checks, judges, blind compare with v1, shorts re-exported, delivery",
+      "status": "todo",
+      "commit": null,
+      "next_action": "Replace output/aquarium_dream.mp4 only if the blind side-by-side prefers the new film."
     }
   ],
   "render_jobs": [
@@ -357,6 +411,7 @@
     "The shoal is one simulation for the whole film. Any change to any scape's SWIM, or to the timeline, changes the fish's path from that point on. Settle all SWIMs before the final render and never mix frames rendered before and after such a change.",
     "Film is now ten scapes, 3450 frames (115 s), about 3260 frames to render. At final quality that is roughly double the earlier estimate; time one final frame per scape before starting and tell the owner the total.",
     "Never send two render commands in the same message: they interleave under the render lock and each call can outlast its timeout. One render command at a time, in sequence.",
-    "Heartbeat: session cron job, every 2 hours during the final render (it only checks the render; job 7151c29a as of 2026-11-28), every 30 minutes while other work can move. Session-only; recreate it if the session restarts (CronList shows the current id)."
+    "Heartbeat: session cron job, every 2 hours during the final render (it only checks the render; job 7151c29a as of 2026-11-28), every 30 minutes while other work can move. Session-only; recreate it if the session restarts (CronList shows the current id).",
+    "Phase 8 (2026-12-05): the owner's bar is 8/10, not perfection. Score = the lower of the coordinator's score and the average of two fresh judges; stop at 8.0 or after two rounds that gain under 0.5. Owner decisions the same day: the filmed opening may be tightened in the full film; helper renders in Blender may run unattended (one job at a time, restart after a guard stop only with no Blender running and 4 GB free); both hook wordings of the short are made. The earlier note naming heartbeat job 7151c29a is out of date: that job was deleted on 2026-12-05."
   ]
 }

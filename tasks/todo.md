@@ -55,18 +55,17 @@ The machine-readable ledger is `progress_tracking.json`. This file is the human 
 
 ## Phase 7: delivery
 - [x] T7.1 README
-- [ ] T7.2 Final video. **Gate 4 (owner)**
-- [ ] T7.3 Release, lessons, playbook entry, remove heartbeat
+- [x] T7.2 Final video. **Gate 4 (owner)**: v1 approved 2026-12-05 ("The full video is great")
+- [ ] T7.3 Release, lessons, playbook entry, restore sleep setting (after phase 8 and the owner's final OK)
+
+## Phase 8: score to 8/10 and the LinkedIn short (asked 2026-12-05)
+- [ ] T8.1 Baseline scorecard for the film (two independent judges)
+- [ ] T8.2 LinkedIn short, versions A and B, 9:16 and 4:5, judged to 8
+- [ ] T8.3 Film round 1, editing only: tightened opening, phone-readable captions, sound re-timed
+- [ ] T8.4 Helper-render test on Iwagumi and blind A/B (only if believability holds the score under 8)
+- [ ] T8.5 Helper renders for all scapes and composite treatment (only if T8.4 wins)
+- [ ] T8.6 Final assembly, checks, judges, blind compare with v1, shorts re-exported, delivery
 
 ## Review
 
 (filled in at the end)
-
-
-
-
-
-
-
-
-

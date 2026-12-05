@@ -32,11 +32,23 @@ W, H = 1080, 1920
 _cache = {}
 
 
-def lit_plate():
+def lit_plate(frame=None):
+    """The filmed frame of the lit, empty tank. Given a frame of the film, the plate as it
+    stands then: from just before the water arrives it eases to a copy without the lamp's
+    clamp and cable inside the tank (src/plate/clear_plate.py), which the scene does not have."""
     if "plate" not in _cache:
         p = cv2.imread(str(paths.PLATE / "lit_plate.png"), cv2.IMREAD_UNCHANGED)
         _cache["plate"] = p.astype(np.float32) / 65535.0
-    return _cache["plate"]
+    if frame is None:
+        return _cache["plate"]
+    import timeline
+    k = timeline.plate_clear(frame)
+    if k <= 0:
+        return _cache["plate"]
+    if "plate_clear" not in _cache:
+        c = cv2.imread(str(paths.PLATE / "lit_plate_clear.png"), cv2.IMREAD_UNCHANGED)
+        _cache["plate_clear"] = _cache["plate"] if c is None else c.astype(np.float32) / 65535.0
+    return _cache["plate_clear"] if k >= 1 else _cache["plate"] * (1 - k) + _cache["plate_clear"] * k
 
 
 def wet_matte(level_mm=268.0, feather=1.2, frame=None):
@@ -232,7 +244,7 @@ def composite(render_linear, level_mm=268.0, seed=0, use_plate=True, add_grain=T
         # plate_weight falls to 0 once the camera leaves the filmed position, where
         # the plate no longer lines up and the render carries the whole frame.
         m = wet_matte(level_mm)[..., None]
-        out = lit_plate() * (1 - m) + sharp * m
+        out = lit_plate(frame) * (1 - m) + sharp * m
         if plate_weight < 1:
             out = out * plate_weight + sharp * (1 - plate_weight)
     else:

@@ -4,7 +4,11 @@ A short film that starts with real phone footage of an empty 30 cm glass cube an
 
 Built with Claude Fable 5.2 as a demonstration that whatever you can imagine, you can build.
 
-**The film:** [`output/aquarium_dream.mp4`](output/aquarium_dream.mp4), 1 min 55 s, 1080x1920, with sound. It passes every automated check in `src/qa/checks.py` and is with the owner for a final look.
+**The film:** [`output/aquarium_dream.mp4`](output/aquarium_dream.mp4), 1080x1920, with sound.
+
+**The short:** a 20-second cut for a social feed, in two wordings and two shapes: [`output/aquarium_dream_short_a.mp4`](output/aquarium_dream_short_a.mp4) (first person, 9:16), [`..._a_4x5.mp4`](output/aquarium_dream_short_a_4x5.mp4) (4:5 for the feed), and the neutral wording as `..._b.mp4` and `..._b_4x5.mp4`.
+
+Both were scored out of 10 by independent judges and reworked round by round; [`review/scorecard.md`](review/scorecard.md) has every round, what the judges faulted and what was done.
 
 ![The ten designs in film order: Iwagumi, Dutch garden, Mountain, Forest, Riverbed, Jungle, Blackwater, Lotus pond, Cove, Floating Islands](review/03_design_all.jpg)
 
@@ -21,7 +25,8 @@ Each of these is the same filmed tank. Below the waterline everything is rendere
 7. **The awakening.** The water level is animated in the scene; scape materials are invisible above a height that follows the surface, so the first scape appears beneath the rising water (`src/timeline.py`). The cut from footage to the still plate carries the last filmed frame's own detail and grain for a few frames, and the first rendered frames ease in over the filmed tank, so neither hand-over shows as a step.
 8. **Camera move.** Once the first scape is established the camera eases into a slow push-in and drift, and returns to the filmed position before the end (`src/camera_move.py`).
 9. **Composite.** While the camera is parked, everything the water does not touch comes straight from the filmed frame; only the wet part of the tank is rendered. Renders go through one invertible display transform shared with the plate, then get the phone's sharpening and grain measured from the footage (`src/colour.py`, `src/comp/composite.py`).
-10. **Assembly.** The timeline in `config/timeline.json` drives captions, transitions and the encode (`src/comp/assemble.py`), with a synthesised soundtrack (`src/comp/audio.py`). A transition is a slow dissolve: because the shoal is the same in both scapes, the fish stay solid and on course while the scape changes around them.
+10. **Assembly.** The timeline in `config/timeline.json` numbers every frame of footage and render. The film shown is a cut of those frames (the timeline's `edit` list): runs of frames in order, the light-fitting played at double speed, and a closer framing inside every scape, cut straight out of the double-size render so nothing is enlarged (`src/comp/assemble.py`). The next scape arrives through the water as a soft, wandering wipe; because the shoal is the same in both scapes, the fish stay solid and on course while the scape changes around them. The soundtrack is synthesised to the cut (`src/comp/audio.py`).
+11. **The short.** `config/short.json` lists its shots and words; `src/comp/short.py` draws any frame from its number: a scape close-up as the cover, the filmed tank, the water rising, then a second on each scape in one tight framing with its name and a count, each cut carried by a flare of the tank's own lamp.
 
 ## Layout
 
@@ -33,8 +38,8 @@ Each of these is the same filmed tank. Below the waterline everything is rendere
 | `config/` | Timeline and captions, solved camera, measured room, asset list |
 | `footage/` | The starting clip, audio removed |
 | `src/plate/`, `src/blender/`, `src/sim/`, `src/comp/`, `src/qa/` | The pipeline, in the order above |
-| `review/` | Stills and clips posted for feedback along the way |
-| `output/` | The finished film |
+| `review/` | Stills and clips posted for feedback along the way; `scorecard.md` and `scores.md` hold the judging |
+| `output/` | The finished film and the short |
 | `assets/` | Asset manifest and the caption font |
 
 Heavy intermediates (downloaded scans, frame sequences) are kept outside the repo in the work directory named in `config/paths.json`.
@@ -60,9 +65,13 @@ One still, then the film:
 .\render.ps1 -Scape 01_iwagumi -Frame 800 -Quality preview -Name look
 python src/comp/assemble.py --needs        # frame ranges each scape must be rendered for
 python src/render_all.py --quality super    # every scape in film order, one after another
+python src/plate/clear_plate.py            # the plate without the lamp's clamp and cable, for the water to rise through
 python src/comp/audio.py
 python src/comp/assemble.py --out output/aquarium_dream.mp4
 python src/qa/checks.py
+python src/comp/short_audio.py --version a
+python src/comp/short.py --version a --out output/aquarium_dream_short_a.mp4 --out45 output/aquarium_dream_short_a_4x5.mp4 --audio <work>/audio/short_a.wav
+python src/qa/short_checks.py
 ```
 
 `--quality super` renders at twice the film's size (2160x3840) and the compositor averages it down, which is where the fine detail in plants, sand and fish comes from. The film's 3,260 rendered frames took about 84 hours on a laptop RTX 4060 (65 to 130 seconds a frame, depending on the scape).
@@ -78,3 +87,4 @@ Not yet indistinguishable from footage. Independent reviewers, told only what is
 - Scanned stones, wood, plants and textures: [Poly Haven](https://polyhaven.com) and [ambientCG](https://ambientcg.com), all CC0. Each asset is listed in `assets/MANIFEST.md`.
 - Caption typefaces: Cormorant Garamond (the italic lead) and Jost (the small capitals), both under the SIL Open Font License (`assets/fonts/OFL.txt`, `assets/fonts/OFL-Jost.txt`).
 - Rendered with [Blender](https://www.blender.org) Cycles.
+- The scoring loop (a written rubric, fresh judges each round, fix the lowest criterion first) and the short-form rules (the first frame is the cover, the story reads muted, type inside the 4:5 crop) follow Meng To's [`workflow-score-to-target`](https://github.com/MengTo/Skills) and `long-video-to-short` skills (MIT).

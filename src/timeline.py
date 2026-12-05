@@ -96,6 +96,17 @@ def arrival(frame, scape_id, index, count):
     return _smooth((frame - start) / 16.0)
 
 
+def plate_clear(frame):
+    """0..1: how far the filmed plate has eased to the one without the lamp's clamp and cable.
+    They leave inside the lamp's swell, just before the water arrives, so the water never
+    has to hide them (the scene itself has none)."""
+    a = _awakening()
+    if frame is None or "rise" not in a:
+        return 0.0
+    f0 = a["rise"][0]
+    return _smooth((frame - (f0 - 12)) / 24.0)
+
+
 def lamp_pulse(frame):
     """0..1 extra glow from the lamp just before the water arrives."""
     a = _awakening()

@@ -49,8 +49,9 @@ CARD_SHADE_TOP, CARD_SHADE = 1040, 0.76                            # deeper unde
 SAY = dict(size=94, weight=600, last_y=1528, pitch=1.12)          # one or two lines; the last baseline is fixed
 NAME = dict(size=124, weight=700, y=1440)
 COUNT = dict(size=62, weight=600, y=1532, track=0.14)
-CARD = dict(size=94, weight=600, last_y=1456, pitch=1.12)         # the closing card: two lines and a line of capitals beneath
-SUB = dict(size=46, weight=600, y=1532, track=0.12)
+CLOSING = dict(size=94, weight=600, last_y=1498, pitch=1.12)      # the closing thought: set a little higher, the 4:5 crop is rising under it
+CARD = dict(size=94, weight=600, last_y=1440, pitch=1.12)         # the closing card: two lines and a line of capitals beneath
+SUB = dict(size=54, weight=600, y=1522, track=0.10)
 
 
 def cfg():
@@ -104,7 +105,7 @@ class Short:
         for x in v["texts"]:
             j0 = anchor[x["from"][0]] + x["from"][1]
             j1 = anchor[x["to"][0]] + x["to"][1]
-            self.texts.append(("say", tuple(x["say"]), j0, j1, 0 if j0 == 0 else 3, 2))
+            self.texts.append(("say", tuple(x["say"]), j0, j1, 0 if j0 == 0 else x.get("in", 3), 2))
         for s in self.shots:
             if not s["label"]:
                 continue
@@ -112,7 +113,8 @@ class Short:
             end = s["start"] + (fin["label_frames"] if s["id"] == "finale" else s["n"])
             self.texts.append(("name", (names[s["src"]], f"{k:02d} / {len(order)}"), s["start"], end, 0, 2))
         j = self.finale_start + fin["label_frames"]
-        self.texts.append(("say", tuple(fin["closing"]), j, j + fin["closing_frames"], 4, 3))
+        self.closing_start = j
+        self.texts.append(("closing", tuple(fin["closing"]), j, j + fin["closing_frames"], 4, 3))
         j += fin["closing_frames"]
         self.texts.append(("card", (tuple(fin["credit"]), fin["credit_sub"]), j, self.total + 99, 4, 3))
 
@@ -210,9 +212,9 @@ class Short:
             im = Image.new("L", (W, H), 0)
             d = ImageDraw.Draw(im)
             limit = self.cfg["safe"]["x"][1] - self.cfg["safe"]["x"][0]
-            if kind in ("say", "card"):
-                st = SAY if kind == "say" else CARD
-                lines, sub = (payload, None) if kind == "say" else payload
+            if kind in ("say", "closing", "card"):
+                st = {"say": SAY, "closing": CLOSING, "card": CARD}[kind]
+                lines, sub = payload if kind == "card" else (payload, None)
                 font = self._fit(d, lines, st["size"], st["weight"])
                 pitch = st["pitch"] * font.size
                 for i, ln in enumerate(lines):
@@ -247,7 +249,7 @@ class Short:
 
     def type_over(self, img, j):
         # a shade along the bottom of every frame, so light type holds on soil, sand, tray or floor alike
-        u = round(self.pull_back(j), 2)
+        u = round(_ease((j - self.closing_start + 4) / 6.0), 2)     # deeper from the closing thought on: it runs to three lines
         if ("shade", u) not in self._masks:
             yy = np.arange(H, dtype=np.float32)[:, None, None]
             top = SHADE_TOP + (CARD_SHADE_TOP - SHADE_TOP) * u
@@ -273,7 +275,7 @@ class Short:
         """[(first frame, end frame, the words)] in order of appearance."""
         rows = []
         for kind, payload, j0, j1, *_ in sorted(self.texts, key=lambda t: t[2]):
-            if kind == "say":
+            if kind in ("say", "closing"):
                 words = " / ".join(payload)
             elif kind == "card":
                 words = " / ".join(payload[0]) + " / " + payload[1].upper()

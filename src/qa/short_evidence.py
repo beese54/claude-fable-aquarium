@@ -36,7 +36,7 @@ def main():
     fps, total = sh.fps, min(sh.total, int(cap.get(cv2.CAP_PROP_FRAME_COUNT)) - 1)   # the muxer may drop the last frame to end with the sound
     cap.release()
     sec = lambda j: f"{j / fps:.2f}s"  # noqa: E731
-    light = next(s for s in sh.shots if s["id"] == "light")["start"]
+    light = next(s for s in sh.shots if s["id"] in ("light", "rise"))["start"] - 4      # the lamp coming on
     mid_cut = sh.flares[len(sh.flares) // 2]
     plan = {
         "01_overview": (list(range(0, total, 15)), 270, 10),

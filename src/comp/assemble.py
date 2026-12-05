@@ -121,7 +121,7 @@ def settle_offset(first_plate_frame):
 
 
 def plate_frame(n, grain=True, hold_start=None):
-    out = comp.lit_plate()
+    out = comp.lit_plate(n)
     fine = 0.0
     if hold_start is not None and n - hold_start < SETTLE_FRAMES:
         d = settle_offset(hold_start)

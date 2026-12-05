@@ -71,6 +71,8 @@ def render(version):
     rise = next(s for s in sh.shots if s["id"] == "rise")
     t_rise0, t_rise1 = sec(rise["start"]), sec(rise["start"] + rise["n"])
     t_light = out_time(sh, LIGHT_ON)
+    if t_light is None:                                    # the cut goes from the unlit tank straight to the lit one: the click lands on that cut
+        t_light = t_rise0
     t_fin = sec(sh.finale_start)
     wet = [(sec(s["start"]), sec(s["start"] + s["n"])) for s in sh.shots if s["src"] not in ("intro",)]
     wet_env = np.zeros(n)
@@ -90,8 +92,7 @@ def render(version):
         tt = out_time(sh, f)
         if tt is not None:
             au.place(buf, au.glass_tap(rng) if kind == "tap" else au.clip_on(rng), tt, pan=rng.uniform(-0.2, 0.2), gain=au.db2a(-19))
-    if t_light is not None:
-        au.place(buf, au.switch_click(rng), t_light, gain=au.db2a(-13))
+    au.place(buf, au.switch_click(rng), t_light, gain=au.db2a(-13))
 
     # water arriving: a rush that swells and darkens, then a quiet bed
     m = int((t_rise1 - t_rise0 + 0.6) * SR)
@@ -111,7 +112,7 @@ def render(version):
         au.place(buf, au.bubble(rng.uniform(0.0014, 0.004), rng.uniform(0.02, 0.1)), tt, pan=rng.uniform(-0.7, 0.7), gain=au.db2a(rng.uniform(-34, -26)))
 
     # a held pad from the moment the light is on, opening as the scapes go by
-    t_on = t_light if t_light is not None else 0.0
+    t_on = t_light
     penv = (0.35 * au.smooth01(t, t_on, t_on + 1.2) + 0.35 * au.smooth01(t, t_rise0, sec(sh.montage_start)) + 0.30 * au.smooth01(t, t_fin - 0.4, t_fin + 1.0))
     if wet and wet[0][0] == 0.0:                               # a version that opens on a scape: the pad is there, then drops with the cut
         first_end = wet[0][1]

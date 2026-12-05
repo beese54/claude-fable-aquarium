@@ -104,7 +104,7 @@ def plate_clear(frame):
     if frame is None or "rise" not in a:
         return 0.0
     f0 = a["rise"][0]
-    return _smooth((frame - (f0 - 12)) / 24.0)
+    return _smooth((frame - (f0 - 9)) / 14.0)
 
 
 def lamp_pulse(frame):
@@ -158,6 +158,8 @@ class Cut:
         if not s["window"]:
             return None
         u = (j - s["o0"]) / max(1, s["n"] - 1)
+        if s.get("ease"):                          # a push-in: starts and settles gently
+            u = _smooth(u)
         w0, w1 = s["window"], s["window_to"] or s["window"]
         return tuple(a + (b - a) * u for a, b in zip(w0, w1))
 

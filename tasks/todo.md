@@ -61,11 +61,16 @@ The machine-readable ledger is `progress_tracking.json`. This file is the human 
 ## Phase 8: score to 8/10 and the LinkedIn short (asked 2026-12-05)
 - [x] T8.1 Baseline scorecard for the film (two independent judges): 6.5/10
 - [x] T8.2 LinkedIn short, versions A and B, 9:16 and 4:5: A scored 8.0 by both final judges, B 7.75
-- [ ] T8.3 Film round 1, editing only: tightened opening, phone-readable captions, sound re-timed
-- [ ] T8.4 Helper-render test on Iwagumi and blind A/B (only if believability holds the score under 8)
-- [ ] T8.5 Helper renders for all scapes and composite treatment (only if T8.4 wins)
-- [ ] T8.6 Final assembly, checks, judges, blind compare with v1, shorts re-exported, delivery
+- [x] T8.3 Film, four judged rounds of editing: 6.5, 7.5, 7.5, 7.5; stopped at 7.5 (two flat rounds)
+- [x] T8.4 Helper-render test: not run, by decision (it would not change the faults the judges named)
+- [x] T8.5 Helper renders for all scapes: not needed
+- [x] T8.6 Final assembly, checks, judges, blind compare with v1 (new cut preferred by both), delivery
 
 ## Review
 
-(filled in at the end)
+Phase 8 (2026-12-05). The owner asked for the film to be rated and improved to 8/10, and for a 10 to 20 second short for LinkedIn.
+
+- **Short: 8.0.** Seven judged rounds. It stalled near 7 until the layout was rebuilt (tight framing on every scape, bold light type on a shade over the picture). Version A (first person) scored 8.0 from both final judges; B (neutral) 8.0 and 7.5.
+- **Film: 7.5, bar not reached.** Baseline 6.5. Four rounds of editing the existing frames (cut list, closer framings from the double-size renders, wipes, captions, clear plate) brought 7.5, confirmed by a blind choice against the first film, and then two flat rounds. What is left needs new renders or the owner's decisions; `review/scorecard.md` lists each with its cost.
+- **Not done:** the helper renders (they would not have changed what the judges faulted); the release, lessons playbook and sleep setting (T7.3), which wait for the owner.
+- **Known gap:** two livestock cases in the checks' self-test are stale (see the ledger notes).

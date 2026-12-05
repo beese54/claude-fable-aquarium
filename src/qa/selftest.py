@@ -333,8 +333,9 @@ def cases(f):
     """(check, label, expect_pass, ctx overrides)."""
     tv = timeline_variant
     caps = TL["captions"]
-    good_mods = {"01_iwagumi": MOD + "s = shrimp.Shrimp('a')\n", "02_dutch": MOD + "s = shrimp.Shrimp('b')\n",
-                 "03_forest": MOD + "n = snail.Snail('n')\n", "04_blackwater": MOD, "05_floating": MOD}
+    good_mods = {sid: MOD for sid in checks.SCAPES}          # every scape poses the shoal
+    good_mods.update({"01_iwagumi": MOD + "s = shrimp.Shrimp('a')\n", "02_dutch": MOD + "s = shrimp.Shrimp('b')\n",
+                      "03_forest": MOD + "n = snail.Snail('n')\n"})
     one_shrimp = dict(good_mods, **{"02_dutch": MOD + "# s = shrimp.Shrimp('b')  commented out\n"})
     no_snail = dict(good_mods, **{"03_forest": MOD})
     ls = lambda root: dict(scapes_dir=root / "scapes", cache_dir=root / "cache")   # noqa: E731
@@ -354,7 +355,7 @@ def cases(f):
         ("timeline", "real timeline + good film", True, dict(video=f["good"])),
         ("timeline", "02/03 swapped", False, dict(video=f["good"], timeline_path=tv("swap", swap_23))),
         ("timeline", "02 only 200 frames", False, dict(video=f["good"], timeline_path=tv("short", lambda t:
-            _seg(t, "02_dutch").__setitem__("end", 1190)))),
+            _seg(t, "02_dutch").__setitem__("end", _seg(t, "02_dutch")["start"] + 200)))),
         ("timeline", "05 missing", False, dict(video=f["good"], timeline_path=tv("four", lambda t:
             t["segments"].remove(_seg(t, "05_floating"))))),
         ("timeline", "total 90 s", False, dict(video=f["good"], timeline_path=tv("long", lambda t:

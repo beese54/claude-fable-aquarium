@@ -4,11 +4,11 @@ A short film that starts with real phone footage of an empty 30 cm glass cube an
 
 Built with Claude Fable 5.2 as a demonstration that whatever you can imagine, you can build.
 
-**The film:** [`output/aquarium_dream.mp4`](output/aquarium_dream.mp4), 1080x1920, with sound.
+**The film:** [`output/aquarium_dream.mp4`](output/aquarium_dream.mp4), 1 min 29 s, 1080x1920, with sound. This is the second cut; the first (1 min 55 s, one wide frame throughout) is in the history at commit `f2170cf`.
 
 **The short:** a 20-second cut for a social feed, in two wordings and two shapes: [`output/aquarium_dream_short_a.mp4`](output/aquarium_dream_short_a.mp4) (first person, 9:16), [`..._a_4x5.mp4`](output/aquarium_dream_short_a_4x5.mp4) (4:5 for the feed), and the neutral wording as `..._b.mp4` and `..._b_4x5.mp4`.
 
-Both were scored out of 10 by independent judges and reworked round by round; [`review/scorecard.md`](review/scorecard.md) has every round, what the judges faulted and what was done.
+Both were scored out of 10 by independent judges and reworked round by round against a bar of 8. The short reached it (8.0 for the first-person wording). The film went from 6.5 to 7.5 by editing alone and stopped there; in a blind choice both judges preferred the new cut to the first. [`review/scorecard.md`](review/scorecard.md) has every round, what the judges faulted, what was done, and what the film's last half point would take.
 
 ![The ten designs in film order: Iwagumi, Dutch garden, Mountain, Forest, Riverbed, Jungle, Blackwater, Lotus pond, Cove, Floating Islands](review/03_design_all.jpg)
 
@@ -74,13 +74,13 @@ python src/comp/short.py --version a --out output/aquarium_dream_short_a.mp4 --o
 python src/qa/short_checks.py
 ```
 
-`--quality super` renders at twice the film's size (2160x3840) and the compositor averages it down, which is where the fine detail in plants, sand and fish comes from. The film's 3,260 rendered frames took about 84 hours on a laptop RTX 4060 (65 to 130 seconds a frame, depending on the scape).
+`--quality super` renders at twice the film's size (2160x3840) and the compositor averages it down, which is where the fine detail in plants, sand and fish comes from. The same margin is what lets the cut frame a scape up to twice as close without enlarging anything. The film's 3,260 rendered frames took about 84 hours on a laptop RTX 4060 (65 to 130 seconds a frame, depending on the scape).
 
 Sequence renders skip frames that already exist, so they can be stopped and resumed; this render was interrupted seven times and lost no frames. Every Blender render takes a machine-wide lock, so renders started side by side queue instead of overlapping. `assemble.py --range first-last` writes one section of the film, so a change to captions or transitions only needs the affected sections re-assembled and joined with ffmpeg's concat.
 
 ## How real is it
 
-Not yet indistinguishable from footage. Independent reviewers, told only what is filmed and what is rendered, scored the ten stills at 3.7 and then 4.4 out of 10 for "would I believe this is a real filmed aquarium". `review/scores.md` keeps every round, what was fixed, and what remains: no readable net of ripple light on the bed, no wet highlights on stone, fish a little crisper than the render around them, and no layering in the cut of the bed at the glass.
+Not yet indistinguishable from footage. Independent reviewers, told only what is filmed and what is rendered, scored the ten stills at 3.7 and then 4.4 out of 10 for "would I believe this is a real filmed aquarium". Judged instead as a showcase film watched once on a phone, the finished cut scores 7.5 out of 10, with believability at 1.5 of 2: the fish read as flat and side-on in the closer framings, and the mirrored copies of the scape in the side glass show. `review/scores.md` keeps every round, what was fixed, and what remains: no readable net of ripple light on the bed, no wet highlights on stone, fish a little crisper than the render around them, and no layering in the cut of the bed at the glass.
 
 ## Credits and licences
 

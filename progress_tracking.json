@@ -40,6 +40,12 @@
       "blocks": [
         "T7.3"
       ]
+    },
+    "G5_phase8": {
+      "status": "open: the owner has not yet seen the new cut or the shorts. Their choices for the film's last half point are in review/scorecard.md.",
+      "blocks": [
+        "T7.3"
+      ]
     }
   },
   "tasks": [
@@ -359,33 +365,33 @@
       "id": "T8.3",
       "phase": 8,
       "title": "Film round 1, editing only: tightened opening, phone-readable captions, sound re-timed",
-      "status": "in_progress",
+      "status": "done",
       "commit": null,
-      "next_action": "Round 1 (edit list, closer framings, wipes, larger captions) scored 6.5 from both judges, no gain on the baseline. Round 2 in hand: varied shot patterns (push-ins, changes of scape seen close), gentler close framings, captions larger and higher, longer ending. Then judges and a blind comparison with v1; v1 stays in output/ unless the comparison prefers the new cut."
+      "next_action": "Four judged rounds of editing, nothing re-rendered: 6.5 (round 1), 7.5 (rounds 2, 3 and 4). Stopped by the rule (two flat rounds). The round-4 cut (88.8 s, 7/7 film checks) is output/aquarium_dream.mp4; in a blind choice both judges preferred the round-2 cut to v1 (commit f2170cf). See review/scorecard.md."
     },
     {
       "id": "T8.4",
       "phase": 8,
       "title": "Helper-render test on Iwagumi (fish matte, ripple light) and blind A/B",
-      "status": "todo",
+      "status": "done",
       "commit": null,
-      "next_action": "Only if believability holds the score under 8. Measure seconds per frame; roll out only if the treated clip wins."
+      "next_action": "Not run, by decision: once the cut was judged, the believability faults named were the fish's side-on heading and row formation and the copies in the side glass, which a fish matte and ripple light do not change. Recorded in review/scorecard.md with what would."
     },
     {
       "id": "T8.5",
       "phase": 8,
       "title": "Helper renders for all scapes and composite treatment",
-      "status": "todo",
+      "status": "done",
       "commit": null,
-      "next_action": "Blocked on T8.4 winning. One Blender job at a time; guard restarts allowed with the 4 GB check (owner, 2026-12-05)."
+      "next_action": "Not needed: T8.4 was not run."
     },
     {
       "id": "T8.6",
       "phase": 8,
       "title": "Final assembly, checks, judges, blind compare with v1, shorts re-exported, delivery",
-      "status": "todo",
+      "status": "done",
       "commit": null,
-      "next_action": "Replace output/aquarium_dream.mp4 only if the blind side-by-side prefers the new film."
+      "next_action": "Delivered 2026-12-05: film 7.5/10 (bar 8, not reached; the last half point needs new renders or the owner's decisions, listed in review/scorecard.md), short 8.0/10 (version A). The shorts were not re-exported after the film's last compositor change (softer side panes in closer framings): they are the files the judges scored."
     }
   ],
   "render_jobs": [
@@ -412,6 +418,7 @@
     "Film is now ten scapes, 3450 frames (115 s), about 3260 frames to render. At final quality that is roughly double the earlier estimate; time one final frame per scape before starting and tell the owner the total.",
     "Never send two render commands in the same message: they interleave under the render lock and each call can outlast its timeout. One render command at a time, in sequence.",
     "Heartbeat: session cron job, every 2 hours during the final render (it only checks the render; job 7151c29a as of 2026-11-28), every 30 minutes while other work can move. Session-only; recreate it if the session restarts (CronList shows the current id).",
-    "Phase 8 (2026-12-05): the owner's bar is 8/10, not perfection. Score = the lower of the coordinator's score and the average of two fresh judges; stop at 8.0 or after two rounds that gain under 0.5. Owner decisions the same day: the filmed opening may be tightened in the full film; helper renders in Blender may run unattended (one job at a time, restart after a guard stop only with no Blender running and 4 GB free); both hook wordings of the short are made. The earlier note naming heartbeat job 7151c29a is out of date: that job was deleted on 2026-12-05."
+    "Phase 8 (2026-12-05): the owner's bar is 8/10, not perfection. Score = the lower of the coordinator's score and the average of two fresh judges; stop at 8.0 or after two rounds that gain under 0.5. Owner decisions the same day: the filmed opening may be tightened in the full film; helper renders in Blender may run unattended (one job at a time, restart after a guard stop only with no Blender running and 4 GB free); both hook wordings of the short are made. The earlier note naming heartbeat job 7151c29a is out of date: that job was deleted on 2026-12-05.",
+    "Phase 8 outcome (2026-12-05): short 8.0 (A) after seven rounds; film 7.5 after four rounds of editing, plateau. Known gap in the checks' self-test, older than phase 8: its livestock cases 'fish swim sideways only' and 'cache ends before scape' no longer fail, because the livestock check now reads the one film-wide shoal cache and the fixtures still write one cache per scape. The livestock check itself passes on the real data; the self-test fixtures need rewriting for the single cache."
   ]
 }

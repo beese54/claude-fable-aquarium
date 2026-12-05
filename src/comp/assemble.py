@@ -217,7 +217,7 @@ def wipe_mix(mix, style, seed):
     return (t * t * (3 - 2 * t))[..., None]
 
 
-def transition_frame(a_img, b_img, p, k, bubbles, n=None, style="rise", seed=0):
+def transition_frame(a_img, b_img, p, k, bubbles, n=None, style="rise", seed=0, window=None):
     """a_img, b_img: display frames (already composited; either may be None where
     it is not seen). p: 0..1 through the transition.
 
@@ -230,21 +230,24 @@ def transition_frame(a_img, b_img, p, k, bubbles, n=None, style="rise", seed=0):
     change; neither is strong enough to hide the fish."""
     veil = math.sin(math.pi * p) ** 1.5
     mix = transition_mix(p)
+    zoom = (lambda x: comp.crop_zoom(x, window)) if window is not None else (lambda x: x)   # the change seen through a closer framing
     if a_img is None:
         img = b_img
     elif b_img is None:
         img = a_img
     else:
-        m_w = wipe_mix(mix, style, seed)
+        m_w = zoom(wipe_mix(mix, style, seed)[..., 0])[..., None]
         img = a_img * (1 - m_w) + b_img * m_w
-    m = comp.wet_matte(frame=n)[..., None]
+    m = zoom(comp.wet_matte(frame=n))[..., None]
     # light gathers in the water from the top down
     yy = np.linspace(0, 1, H, dtype=np.float32)[:, None, None]
     white = np.array([1.0, 0.985, 0.96], np.float32) * (1.0 - 0.25 * yy)
     img = img * (1 - m * veil * VEIL) + white * (m * veil * VEIL)
-    img = img + (bubbles.layer(k, veil * 0.38)[..., None] * m)
+    if window is None:
+        # the curtain of bubbles belongs to the whole tank; seen close, enlarged, it reads as snow
+        img = img + (bubbles.layer(k, veil * 0.26)[..., None] * m)
     # the lamp swells with it
-    img = img + lamp_glow()[..., None] * (0.10 * veil) * np.array([1.0, 0.97, 0.93], np.float32)
+    img = img + zoom(lamp_glow())[..., None] * (0.10 * veil) * np.array([1.0, 0.97, 0.93], np.float32)
     return np.clip(img, 0, 1)
 
 
@@ -274,12 +277,13 @@ _caption_cache = {}
 # thought coming into focus. The split is given per caption in the timeline as
 # "lead" (the opening words of "text"); a caption without one is set in the
 # small capitals alone.
-LEAD_SIZE, LEAD_Y = 98, 1566
-REST_SIZE, REST_Y, REST_TRACK = 44, 1640, 0.22          # tracking in ems; sized to read on a phone
-CREDIT_SIZE, CREDIT_Y, CREDIT_TRACK = 38, 1606, 0.26
-REST_WEIGHT = 500
-CREDIT_WEIGHT = 500
-TRACK_IN = 0.26                                          # extra tracking at the first frame
+LEAD_SIZE, LEAD_Y = 100, 1508
+REST_SIZE, REST_Y, REST_TRACK = 52, 1584, 0.18          # tracking in ems; sized to read on a phone, and clear of a feed's own buttons
+CREDIT_SIZE, CREDIT_Y, CREDIT_TRACK = 46, 1548, 0.20
+REST_WEIGHT = 600
+CREDIT_WEIGHT = 600
+END_FADE = 30              # frames over which the film eases to black
+TRACK_IN = 0.12                                          # extra tracking at the first frame
 REVEAL = 26                                              # frames the capitals take to draw together
 
 
@@ -326,21 +330,33 @@ def caption_layer(c, k):
         a = Image.new("L", (W, H), 0)
         b = Image.new("L", (W, H), 0)
         if lead:
-            font = _font(italic=True, size=LEAD_SIZE, weight=400)
+            font = _font(italic=True, size=LEAD_SIZE, weight=500)
             d = ImageDraw.Draw(a)
             w = d.textlength(lead, font=font)
             if w > W - 140:                                   # never run off the frame
-                font = _font(italic=True, size=int(LEAD_SIZE * (W - 140) / w), weight=400)
+                font = _font(italic=True, size=int(LEAD_SIZE * (W - 140) / w), weight=500)
             d.text((W / 2, LEAD_Y), lead, font=font, fill=255, anchor="ms")
             size, y, track, weight = REST_SIZE, REST_Y, REST_TRACK, REST_WEIGHT
         else:
             size, y, track, weight = CREDIT_SIZE, CREDIT_Y, CREDIT_TRACK, CREDIT_WEIGHT
-        font = _jost(size, weight)
         d = ImageDraw.Draw(b)
-        probe = sum(d.textlength(ch, font=font) for ch in rest) + (track + TRACK_IN) * size * (len(rest) - 1)
-        if probe > W - 110:
-            font = _jost(int(size * (W - 110) / probe), weight)
-        _tracked(d, rest, font, y, track + spread)
+
+        def width(text, f):
+            return sum(d.textlength(ch, font=f) for ch in text) + (track + TRACK_IN) * f.size * (len(text) - 1)
+
+        font = _jost(size, weight)
+        limit = W - 110
+        lines = [rest]
+        if width(rest, font) > limit / 0.92 and " " in rest:
+            # too long to stay readable on one line at a phone's width: break it at the space nearest the middle
+            cuts = [i for i, ch in enumerate(rest) if ch == " "]
+            i = min(cuts, key=lambda i: abs(i - len(rest) / 2))
+            lines = [rest[:i], rest[i + 1:]]
+        widest = max(width(ln, font) for ln in lines)
+        if widest > limit:
+            font = _jost(int(size * limit / widest), weight)
+        for n, ln in enumerate(lines):
+            _tracked(d, ln, font, y + n * int(1.22 * font.size), track + spread)
         _caption_cache[key] = (np.asarray(a, np.float32) / 255.0, np.asarray(b, np.float32) / 255.0)
     return _caption_cache[key]
 
@@ -356,11 +372,11 @@ def add_captions(img, n, captions):
         lead, rest = caption_layer(c, k)
         # the lead rises into place as it appears; the capitals follow a beat later
         a_lead = _smooth(0, CAPTION_FADE * 1.3, k) * out
-        a_rest = _smooth(8, 8 + REVEAL * 0.8, k) * out if lead.any() else _smooth(0, REVEAL * 0.8, k) * out
+        a_rest = _smooth(4, 18, k) * out if lead.any() else _smooth(0, 14, k) * out      # the second line follows close behind
         rise = int(round(9 * (1 - _smooth(0, CAPTION_FADE * 1.6, k))))
         if rise:
             lead = np.roll(lead, rise, axis=0)
-        alpha = np.clip(lead * a_lead * 0.90 + rest * a_rest * 0.92, 0, 1)[..., None]
+        alpha = np.clip(lead * a_lead * 0.95 + rest * a_rest * 0.92, 0, 1)[..., None]
         img = img * (1 - alpha) + ink * alpha
     return img
 
@@ -394,7 +410,7 @@ class Film:
 
     def frame(self, n, window=None):
         """The picture at timeline frame n, without caption. window: a closer framing
-        (centre x, centre y, zoom), honoured where a scape alone is on screen."""
+        (centre x, centre y, zoom), honoured where a scape is on screen, alone or changing into the next."""
         s = self.segment(n)
         kind = s["kind"]
         if kind == "footage":
@@ -424,15 +440,19 @@ class Film:
                     img = plate_frame(n) * (1 - into) + scape_frame(s["to"], n) * into
                 pulse = timeline.lamp_pulse(n)
                 if pulse > 0:
-                    img = np.clip(img + lamp_glow()[..., None] * (0.22 * pulse) * np.array([1.0, 0.97, 0.93], np.float32), 0, 1)
+                    # the lamp blooms and the water in the empty tank whitens for a moment; the clamp and
+                    # cable leave the plate inside it (timeline.plate_clear), so nothing is seen to vanish
+                    m = comp.wet_matte(268.0)[..., None]
+                    img = img * (1 - m * 0.42 * pulse) + np.array([1.0, 0.985, 0.96], np.float32) * (m * 0.42 * pulse)
+                    img = np.clip(img + lamp_glow()[..., None] * (0.50 * pulse) * np.array([1.0, 0.97, 0.93], np.float32), 0, 1)
             else:
                 mix = transition_mix(p)
-                a = None if mix >= 1 else plate_frame(n) if a_id is None else scape_frame(a_id, n)
-                b = None if mix <= 0 else scape_frame(s["to"], n)
+                a = None if mix >= 1 else plate_frame(n) if a_id is None else scape_frame(a_id, n, window=window)
+                b = None if mix <= 0 else scape_frame(s["to"], n, window=window)
                 if s["id"] not in self.bubbles:
                     self.bubbles[s["id"]] = Bubbles(seed=s["start"], frames=length)
                 style, seed = self.wipe[s["id"]]
-                img = transition_frame(a, b, p, k, self.bubbles[s["id"]], n, style, seed)
+                img = transition_frame(a, b, p, k, self.bubbles[s["id"]], n, style, seed, window)
         else:
             raise ValueError(kind)
         return np.clip(img, 0, 1)
@@ -441,7 +461,7 @@ class Film:
         """Output frame j of the film as cut: the picture, its caption, and the closing fade."""
         shot, n = timeline.src_at(j)
         img = add_captions(self.frame(n, window=timeline.window_at(j)), j, self.captions)
-        fade = _smooth(self.total, self.total - 18, j)          # ease to black at the very end
+        fade = _smooth(self.total, self.total - END_FADE, j)    # ease to black at the very end
         return np.clip(img * fade, 0, 1)
 
     def renders_needed(self):

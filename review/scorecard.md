@@ -59,6 +59,81 @@ Nothing re-rendered. What changed: the opening tightened (still stretches cut, t
 
 Not judged: playback and sound, as before.
 
+## Film, round 2: the cycle broken up (2026-12-05)
+
+Still nothing re-rendered. What changed from round 1: the scapes no longer share one pattern (some are entered by a slow push-in, three changes of scape are seen in the closer framing, the sparse scapes get less time); closer framings eased from 1.7 to 1.8x down to 1.5x, so the fish are less exposed; the light-fitting at three times its speed (light on at 2.9 s); the lamp blooms before the water arrives and the clamp and cable leave inside that bloom; captions larger again (capitals 52 px, semi-bold), set higher, long lines broken in two; a 30-frame fade at the end. 87.6 s. All seven checks pass.
+
+| Criterion | Coordinator | Judge A | Judge B | Worst fault named |
+|---|---|---|---|---|
+| Opening and pacing | 1.5 | 1.5 | 1.5 | Opening now strong; still ten beats of one recipe over 88 s, with one 10.7 s uncut stretch across the two sparsest scapes |
+| Believability | 1.5 | 1.5 | 1.5 | Closer framings show the composite: the bubble curtain reads as snow when enlarged, stepped copies of the scape in the side glass; Blackwater's tint reads as a flat overlay |
+| Design and variety | 1.5 | 1.5 | 1.5 | Riverbed and Floating sparse; Mountain and Cove alike; the film ends on its emptiest tank |
+| Motion and continuity | 1.5 | 1.5 | 1.5 | The clamp and cable still gone between two sampled frames; two closer framings under 1.5 s read as blips |
+| Finish | 1.5 | 1.5 | 1.5 | The ending rushed: the credit at full strength for under a second before the fade |
+| **Total** | **7.5** | **7.5** | **7.5** | |
+
+**Official score: 7.5, up from 6.5.**
+
+**Blind comparison with the first film (v1).** Two more fresh judges were each given both evidence packs as "Cut P" and "Cut Q", with the labels swapped between them, and asked which one to publish. Both chose the new cut and both called the choice clear. Their reasons, in the same order: the opening (first scape at about 8 s against 20 s), captions that can be read on a phone and sit on the scape they name, and variety against one locked frame for 115 s. What they said v1 does better: no cuts inside a scape, the light fitted in real time, framing always whole and centred.
+
+What the judges asked for that is not done, and why:
+
+- **Cut to 60 to 65 s.** The brief the owner approved gives every scape at least 7 s on screen; with ten scapes and the opening that puts the floor near 85 s.
+- **Take the clamp and cable out under the flash of the lamp coming on.** That flash is in the owner's filmed footage; doing it there means painting two objects out of about two seconds of real footage, which the brief rules out (the clip is changed only by rotation, tonemapping and the cut). They leave in the lamp's bloom on the still plate instead. This is the owner's call.
+- **Rebuild Riverbed, Cove and Blackwater; end on a richer scape; shade the fish.** All need new renders (hours per scape) and changes to designs the owner approved.
+
+## Film, round 3: the faults of round 2 answered (2026-12-05)
+
+What changed from round 2: the 10.7 s uncut stretch broken by a closer framing of the Forest; every closer framing at least 2 s; the bubble curtain kept out of the closer framings (enlarged, it read as snow) and thinned in the wide ones; the side panes softened outright where they are seen close; captions' second line arriving sooner; the ending given 6.5 s. 89.2 s. All seven checks pass.
+
+| Criterion | Coordinator | Judge A | Judge B | Worst fault named |
+|---|---|---|---|---|
+| Opening and pacing | 1.5 | 1.5 | 1.5 | "One template ten times": wide, closer framing, wide, change, at about 8 s a scape |
+| Believability | 1.5 | 1.5 | 1.5 | The copies of the scape in the side glass now read as blurred rather than stepped; the fish as flat side-on profiles; the room's light does not change with the tank's |
+| Design and variety | 1.5 | 1.5 | 1.5 | Riverbed sparse, Cove a twin of Mountain |
+| Motion and continuity | 1.5 | 1.5 | 1.5 | The shoal barely changes in a second and swims in parallel; the first frames of rising water an opaque slab; the lit empty tank already shows a bright band where the waterline will be (that band is in the filmed footage) |
+| Finish | 1.5 | 1.5 | 1.5 | The closing line up 2.9 s, less than the credit; the set itself (a scuffed card tray, a cable, a plain wall) |
+| **Total** | **7.5** | **7.5** | **7.5** | |
+
+**Official score: 7.5, level with round 2.** Four judges in a row have now given every criterion 1.5. The hand-over into the water, faulted in every earlier round, was called clean by one of them once they could see its frames.
+
+## Film, round 4, the delivered cut (2026-12-05)
+
+Two changes from round 3, both to its last two parts: the closing line held 4.1 s (the credit 2.2 s, then the fade), and Cove's second closer framing replaced by a slow push-in. 88.8 s. All seven checks pass. This is the file now at `output/aquarium_dream.mp4`.
+
+| Criterion | Coordinator | Judge A | Judge B | Worst fault named |
+|---|---|---|---|---|
+| Opening and pacing | 1.5 | 1.5 | 1.5 | Opening quick (hands at 0.6 s, lamp on by 3.4 s, water at 6.4 s); after it, one unit of about 8 s ten times from one locked angle |
+| Believability | 1.5 | 1.5 | 1.5 | Fish as flat side-on profiles in tidy same-direction rows; Blackwater a flat amber wash with its leaf floor curling up at the sides |
+| Design and variety | 1.5 | 1.5 | 1.5 | Riverbed one bent plant on pebbles; Mountain and Cove near-duplicates; several scapes fill only the lower half of the tank |
+| Motion and continuity | 1.5 | 1.5 | 1.5 | Closer framings are crops on the same axis; the clamp and cable go inside a lamp flare (one judge: clean; the other: hide it behind the water instead) |
+| Finish | 1.5 | 1.5 | 1.5 | Captions legible and well set; the set itself (scuffed card base, olive-grey room) in every frame; captions sit where a feed's buttons go |
+| **Total** | **7.5** | **7.5** | **7.5** | |
+
+**Official score: 7.5. The loop stops here: two rounds in a row with no gain.**
+
+### Where the film stands
+
+| | Baseline (v1) | Round 1 | Round 2 | Round 3 | Round 4 (delivered) |
+|---|---|---|---|---|---|
+| Judges | 6.5, 6.5 | 6.5, 6.5 | 7.5, 7.5 | 7.5, 7.5 | 7.5, 7.5 |
+| Length | 115.0 s | 89.2 s | 87.6 s | 89.2 s | 88.8 s |
+
+The bar was 8. Editing took the film from 6.5 to 7.5 and no further; six judges in a row have given every criterion 1.5 out of 2. In a blind choice between the first film and the round-2 cut, both judges chose the new one and called it clear. Rounds 3 and 4 changed that cut only in the ways listed above.
+
+### What the last half point would take
+
+None of it can be done by editing the frames that exist. In the judges' order of weight:
+
+1. **The shoal.** The fish are seen side-on, swim in parallel and read as flat in the closer framings. Side-on was the owner's request at the rough cut; mixed headings and depths mean a new simulation and a full re-render (about 84 hours at the quality of this one).
+2. **The same unit ten times.** Every scape is shown from one locked camera. A real second angle for some scapes needs new renders. Short of that, the brief's rule that each scape is on screen at least 7 s could be relaxed for the sparse ones, which would let the middle tighten to about 70 s: an hour's work, but it changes a requirement the owner approved.
+3. **Riverbed, Cove and Blackwater.** Riverbed is sparse, Cove resembles Mountain, Blackwater's tint and leaf floor read as flat. These are designs the owner approved; rebuilding one is a few hours of work and about 9 hours of rendering each.
+4. **The side glass.** The mirrored copies of the scape there are in the render. Softening them in the composite traded "stepped" for "blurred". Re-rendering only those two strips of every frame is possible; my estimate is 15 to 20 hours, unmeasured.
+5. **The set.** A scuffed card tray and a plain wall are in the owner's footage. A grade can warm the room; it cannot change the tray.
+6. **The clamp and cable.** They now leave inside the lamp's bloom on the still plate. Both obvious alternatives touch the filmed footage: painting them out under the flash as the lamp comes on, or painting them back in behind the water for the whole film.
+
+The helper render the owner allowed (a fish matte and ripple light, four to eight hours) was not run: the believability faults the judges name are the fish's heading and formation and the side glass, which a matte does not change.
+
 ## The short for LinkedIn
 
 Asked for on 2026-12-05: 10 to 20 seconds, all ten designs, made to hold a reader scrolling a feed. Two wordings were asked for: A in the first person, B neutral.

@@ -102,16 +102,21 @@ def main():
     first_scape = out_frame(by_id["01_iwagumi"]["start"] + 20)
     op = [int(round(i * first_scape / 19)) for i in range(20)]
     plan["02_opening"] = (op, [secs(f) for f in op], 360, 10, None)
+    aw = by_id["awakening"]
+    wa = [out_frame(aw["rise"][0] - 16 + 4 * k) for k in range(10)]
+    plan["02b_water_arrives"] = (wa, [secs(f) for f in wa], 360, 10, None)
     t = by_id["t_04"]
     di = [out_frame(t["start"] + k) for k in range(0, 60, 6)]
     plan["03_dissolve"] = (di, [secs(f) for f in di], 360, 10, None)
     for name, sid in (("04_fish_mountain", "06_mountain"), ("05_fish_jungle", "07_jungle")):
-        s0 = by_id[sid]["start"] + 30
+        s0 = by_id[sid]["start"] + 45
         fr = [out_frame(s0 + k) for k in range(0, 30, 3)]
         plan[name] = (fr, [secs(f) for f in fr], 360, 10, TANK)
     o = by_id["outro"]
     ou = [min(total - 1, out_frame(o["start"] - 30 + k)) for k in range(0, 150, 15)]
     plan["06_ending"] = (ou, [secs(f) for f in ou], 360, 10, None)
+    last = [total - 1 - k for k in range(36, -1, -4)]
+    plan["06b_last_second"] = (last, [secs(f) for f in last], 360, 10, None)
     ten = [out_frame(s["start"] + 50) for s in scapes]
     plan["07_all_ten"] = (ten, [s["id"] for s in scapes], 432, 5, None)
     caps = timeline.captions_out()
@@ -144,7 +149,7 @@ def main():
     i_lufs, lra, tp = loudness(a.video)
     lines = ["# Facts measured from the file", "",
              f"- File: {Path(a.video).name}, {float(info['format']['duration']):.1f} s, {int(info['format']['size']) / 1e6:.1f} MB",
-             "- Streams: " + "; ".join(f"{s['codec_name']} {s.get('width', '')}x{s.get('height', '')} {s.get('r_frame_rate', '')}".strip() for s in info["streams"]),
+             "- Streams: " + "; ".join((f"{s['codec_name']} {s['width']}x{s['height']} {s.get('r_frame_rate', '')}" if s.get("width") else f"{s['codec_name']} sound") for s in info["streams"]),
              f"- Sound: integrated loudness {i_lufs} LUFS, loudness range {lra} LU, true peak {tp} dBFS. Synthesised: room tone, handling and a lamp click in the opening, water pouring in, an underwater bed, a soft pad, bubbles, a swell on each change of scape. No music with a beat, no voice.",
              "", "## What is on screen, in order", "", "| From | To | Length | What |", "|---|---|---|---|"]
     seg_at = lambda n: next((x for x in segs if x["start"] <= n < x["end"]), segs[-1])  # noqa: E731
@@ -168,9 +173,11 @@ def main():
     lines += ["", "## Files in this folder", "",
               "- 01_overview.jpg: 24 frames spread evenly over the whole film, labelled with their time",
               "- 02_opening.jpg: 20 frames from the first frame to the first scape",
+              "- 02b_water_arrives.jpg: the second before the water starts to rise, every 4th frame (the lamp swells; the clamp and cable leave the tank inside that swell)",
               "- 03_dissolve.jpg: one change of scape, every 6th frame",
               "- 04_fish_mountain.jpg, 05_fish_jungle.jpg: one second of fish movement, every 3rd frame, cropped to the tank",
               "- 06_ending.jpg: the last five seconds, every 15th frame",
+              "- 06b_last_second.jpg: the last 37 frames, every 4th (how the film goes out)",
               "- 07_all_ten.jpg: one frame from each of the ten scapes, in film order",
               "- 08_captions_phone_size.jpg: four caption frames scaled to the width of a phone screen (390 px)",
               "- 09_closer_framing.jpg: one of the closer framings, about every sixth frame (if the film has them)",

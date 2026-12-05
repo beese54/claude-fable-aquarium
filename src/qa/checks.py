@@ -40,8 +40,8 @@ SSIM_MIN = 0.95
 SEAM_FACTOR = 1.5
 SEAM_WINDOW = 30
 FRAMES_AFTER_S = 18.5
-# assemble.py eases the last 18 frames to black on purpose; black is only allowed there.
-END_FADE_FRAMES = 18
+# assemble.py eases the last 30 frames to black on purpose; black is only allowed there.
+END_FADE_FRAMES = 30
 FREEZE_MAX_RUN = 3                 # frames showing one picture; 4 or more fails
 # Two frames show the same picture when under 1% of pixels changed by 3+ luma levels
 # and under 50 pixels changed by 20+. Encoded repeats are not exact: x264 keeps
@@ -59,7 +59,7 @@ SCAPES = ["01_iwagumi", "02_dutch", "06_mountain", "03_forest", "09_riverbed",
           "07_jungle", "04_blackwater", "10_lotus", "08_cove", "05_floating"]
 SCAPE_MIN_FRAMES = 210
 CAPTIONS_MIN = 7
-CAPTION_BAND = (1490, 1650)        # rows; assemble.py sets the lead on a baseline at 1566 and the capitals at 1640
+CAPTION_BAND = (1430, 1600)        # rows; assemble.py sets the lead on a baseline at 1508 and the capitals at 1584
 CAPTION_DARK = 0.6                 # a pixel is ink if darker than 0.6 x the clean band's median
 CAPTION_MIN_GAIN = 0.01            # ink must cover 1% more of the band than at a clean frame...
 CAPTION_MIN_RATIO = 2.0            # ...and at least twice as much

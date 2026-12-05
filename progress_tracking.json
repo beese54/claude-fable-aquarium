@@ -343,15 +343,15 @@
       "id": "T8.1",
       "phase": 8,
       "title": "Baseline scorecard for the film (rubric, two independent judges)",
-      "status": "todo",
+      "status": "done",
       "commit": null,
-      "next_action": "Build the evidence pack from output/aquarium_dream.mp4, run two fresh judges, write review/scorecard.md."
+      "next_action": "Baseline 2026-12-05: coordinator 6.5, judge A 6.5, judge B 6.5; official 6.5. Lowest: pacing 1.0 and finish 1.0. See review/scorecard.md."
     },
     {
       "id": "T8.2",
       "phase": 8,
       "title": "LinkedIn short, versions A and B, 9:16 and 4:5, judged to 8",
-      "status": "todo",
+      "status": "in_progress",
       "commit": null,
       "next_action": "config/short.json, src/comp/short.py, short checks; stills first, render, check the file, judge, fix the lowest criterion."
     },

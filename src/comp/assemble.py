@@ -346,7 +346,9 @@ class Film:
                 return s
         raise ValueError(f"frame {n} is outside the timeline")
 
-    def frame(self, n):
+    def frame(self, n, captions=True):
+        """The film's frame n. captions=False gives the picture alone (no caption, no closing fade),
+        for cuts that set their own type over it, such as the short."""
         s = self.segment(n)
         kind = s["kind"]
         if kind == "footage":
@@ -386,6 +388,8 @@ class Film:
                 img = transition_frame(a, b, p, k, self.bubbles[s["id"]], n)
         else:
             raise ValueError(kind)
+        if not captions:
+            return np.clip(img, 0, 1)
         img = add_captions(img, n, self.tl)
         fade = _smooth(self.tl["total_frames"], self.tl["total_frames"] - 18, n)   # ease to black at the very end
         return np.clip(img * fade, 0, 1)

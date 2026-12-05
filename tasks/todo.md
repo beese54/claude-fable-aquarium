@@ -60,7 +60,7 @@ The machine-readable ledger is `progress_tracking.json`. This file is the human 
 
 ## Phase 8: score to 8/10 and the LinkedIn short (asked 2026-12-05)
 - [x] T8.1 Baseline scorecard for the film (two independent judges): 6.5/10
-- [ ] T8.2 LinkedIn short, versions A and B, 9:16 and 4:5, judged to 8
+- [x] T8.2 LinkedIn short, versions A and B, 9:16 and 4:5: A scored 8.0 by both final judges, B 7.75
 - [ ] T8.3 Film round 1, editing only: tightened opening, phone-readable captions, sound re-timed
 - [ ] T8.4 Helper-render test on Iwagumi and blind A/B (only if believability holds the score under 8)
 - [ ] T8.5 Helper renders for all scapes and composite treatment (only if T8.4 wins)

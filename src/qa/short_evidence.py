@@ -46,7 +46,7 @@ def main():
         "05_middle_cut": ([mid_cut + k for k in range(-3, 9)], 300, 12),
         "06_last_cut": ([sh.flares[-1] + k for k in range(-3, 9)], 300, 12),
         "07_closing_lines": ([sh.finale_start + k for k in range(30, total - sh.finale_start, 10)][:11], 330, 11),
-        "08_phone_size": ([0, light + 20, sh.flares[0] + 14, mid_cut + 12, total - 1], 390, 5),
+        "08_phone_size": ([0] + [(t[2] + min(t[3], total)) // 2 for t in sh.texts if t[0] == "say"][1:3] + [mid_cut + 12, total - 1], 390, 5),
     }
     wanted = sorted({j for v in plan.values() for j in v[0] if 0 <= j < total})
     got = ev.grab(video, wanted)
@@ -78,7 +78,14 @@ def main():
     for j0, j1, words in sh.text_table():
         lines.append(f"- {sec(j0)} to {sec(min(j1, total))}: {words}")
     x0, y0, x1, y1 = sh.type_box()
-    lines += ["", f"All type falls inside x {x0} to {x1}, y {y0} to {y1} of the 1080x1920 frame; the 4:5 file keeps y {sh.cfg['crop45_top']} to {sh.cfg['crop45_top'] + 1350} (easing up to {sh.cfg.get('crop45_top_end', sh.cfg['crop45_top'])} as the camera pulls back at the end), so the lowest type is at least {sh.cfg.get('crop45_top_end', sh.cfg['crop45_top']) + 1350 - y1} px above its bottom edge. In the 9:16 file the rows below the type are left clear on purpose: a full-screen player puts its own caption and buttons there.",
+    least = 9999                                      # each piece of type against the 4:5 crop as it stands while that piece is on screen
+    for kind, payload, j0, j1, *_ in sh.texts:
+        inked = np.where(sh.mask(kind, payload).max(axis=1) > 0.05)[0]
+        for j in range(j0, min(j1, sh.total)):
+            least = min(least, sh.crop_top(j) + 1350 - int(inked.max()), int(inked.min()) - sh.crop_top(j))
+    lines += ["", f"All type falls inside x {x0} to {x1}, y {y0} to {y1} of the 1080x1920 frame. The 4:5 file is a crop of rows {sh.cfg['crop45_top']} to {sh.cfg['crop45_top'] + 1350}, "
+              f"rising by {sh.cfg['crop45_top'] - sh.cfg.get('crop45_top_end', sh.cfg['crop45_top'])} px as the camera pulls back at the end; measured frame by frame, no type is ever closer than {least} px to that crop's top or bottom edge. "
+              "In the 9:16 file the rows below the type are left clear on purpose: a full-screen player puts its own caption and buttons there.",
               "", "## Files", "",
               "- 01_overview.jpg: every 15th frame of the whole short",
               "- 02_first_0.6s.jpg: the first 20 frames, every 2nd (frame 0 is the cover)",

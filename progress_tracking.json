@@ -351,17 +351,17 @@
       "id": "T8.2",
       "phase": 8,
       "title": "LinkedIn short, versions A and B, 9:16 and 4:5, judged to 8",
-      "status": "in_progress",
+      "status": "done",
       "commit": null,
-      "next_action": "config/short.json, src/comp/short.py, short checks; stills first, render, check the file, judge, fix the lowest criterion."
+      "next_action": "Delivered 2026-12-05 after seven judged rounds: version A (first person) 8.0 from both final judges, version B (neutral) 8.0 and 7.5. Four files in output/ (9:16 and 4:5 of each), 12/12 short checks pass. See review/scorecard.md. If the film's frames change, re-export with src/comp/short.py."
     },
     {
       "id": "T8.3",
       "phase": 8,
       "title": "Film round 1, editing only: tightened opening, phone-readable captions, sound re-timed",
-      "status": "todo",
+      "status": "in_progress",
       "commit": null,
-      "next_action": "timeline 'edit' list mapping output frames to source frames; captions; audio; QA checks follow the map; judge."
+      "next_action": "Round 1 (edit list, closer framings, wipes, larger captions) scored 6.5 from both judges, no gain on the baseline. Round 2 in hand: varied shot patterns (push-ins, changes of scape seen close), gentler close framings, captions larger and higher, longer ending. Then judges and a blind comparison with v1; v1 stays in output/ unless the comparison prefers the new cut."
     },
     {
       "id": "T8.4",

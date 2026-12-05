@@ -39,7 +39,7 @@ from PIL import Image, ImageDraw  # noqa: E402
 W, H = asm.W, asm.H
 LIGHT_INK = np.array([0.98, 0.98, 0.98], np.float32)
 FLARE = {-1: 0.30, 0: 1.0, 1: 0.62, 2: 0.36, 3: 0.18, 4: 0.07}   # strength of the lamp's flare around a cut, by frames from it
-FLARE_VEIL, FLARE_GLOW = 0.36, 0.24                                # how far the water whitens and the lamp swells at full strength
+FLARE_VEIL, FLARE_GLOW = 0.42, 0.26                                # how far the water whitens and the lamp swells at full strength
 WHITEOUT = 0.80                                                   # mean brightness above which a filmed frame is eased toward the lit plate
 SHADE_TOP, SHADE_FULL, SHADE = 1150, 1430, 0.56                    # the shade under the type: rows it eases in over, and its strength
 CARD_SHADE_TOP, CARD_SHADE = 1040, 0.76                            # deeper under the closing card, which sits over the white tray
@@ -49,9 +49,7 @@ CARD_SHADE_TOP, CARD_SHADE = 1040, 0.76                            # deeper unde
 SAY = dict(size=94, weight=600, last_y=1528, pitch=1.12)          # one or two lines; the last baseline is fixed
 NAME = dict(size=124, weight=700, y=1440)
 COUNT = dict(size=62, weight=600, y=1532, track=0.14)
-CLOSING = dict(size=94, weight=600, last_y=1498, pitch=1.12)      # the closing thought: set a little higher, the 4:5 crop is rising under it
-CARD = dict(size=94, weight=600, last_y=1440, pitch=1.12)         # the closing card: two lines and a line of capitals beneath
-SUB = dict(size=54, weight=600, y=1522, track=0.10)
+CARD = dict(size=94, weight=600, last_y=1500, pitch=1.14, gap=0.42)   # the closing card: the thought on two lines, a gap, the credit at the same size
 
 
 def cfg():
@@ -91,10 +89,11 @@ class Short:
         for (sid, f0, win), n in zip(c["montage"], c["beats"]):
             add(id=sid, src=sid, f0=f0, f1=f0 + n, n=n, cut="flare", label=True, window=win)
         self.finale_start = t
-        n = fin["label_frames"] + fin["closing_frames"] + fin["credit_frames"]
+        n = fin["label_frames"] + fin["card_frames"]
         # the last scape is named in the tight framing, then the camera eases back to the whole tank in its room
+        # while the closing card (the film's thought, then the credit) comes up
         add(id="finale", src=fin["src"], f0=fin["from"], f1=fin["from"] + n, n=n, cut="flare", label=True,
-            window=fin["window"], window_to=[540, 960, 1.0], zoom=(fin["label_frames"] - 4, fin["closing_frames"]))
+            window=fin["window"], window_to=[540, 960, 1.0], zoom=(fin["label_frames"] - 4, fin["pull_back_frames"]))
         self.total = t
         self.flares = [s["start"] for s in self.shots if s["cut"] == "flare"]
         self.cuts = [s["start"] for s in self.shots if s["cut"] != "none"]
@@ -114,9 +113,7 @@ class Short:
             self.texts.append(("name", (names[s["src"]], f"{k:02d} / {len(order)}"), s["start"], end, 0, 2))
         j = self.finale_start + fin["label_frames"]
         self.closing_start = j
-        self.texts.append(("closing", tuple(fin["closing"]), j, j + fin["closing_frames"], 4, 3))
-        j += fin["closing_frames"]
-        self.texts.append(("card", (tuple(fin["credit"]), fin["credit_sub"]), j, self.total + 99, 4, 3))
+        self.texts.append(("card", (tuple(fin["card"]), fin["credit"]), j, self.total + 99, 4, 3))
 
     # --- picture -------------------------------------------------------------------
 
@@ -212,16 +209,19 @@ class Short:
             im = Image.new("L", (W, H), 0)
             d = ImageDraw.Draw(im)
             limit = self.cfg["safe"]["x"][1] - self.cfg["safe"]["x"][0]
-            if kind in ("say", "closing", "card"):
-                st = {"say": SAY, "closing": CLOSING, "card": CARD}[kind]
-                lines, sub = payload if kind == "card" else (payload, None)
-                font = self._fit(d, lines, st["size"], st["weight"])
-                pitch = st["pitch"] * font.size
+            if kind == "say":
+                font = self._fit(d, payload, SAY["size"], SAY["weight"])
+                pitch = SAY["pitch"] * font.size
+                for i, ln in enumerate(payload):
+                    d.text((W / 2, SAY["last_y"] - (len(payload) - 1 - i) * pitch), ln, font=font, fill=255, anchor="ms")
+            elif kind == "card":
+                lines, credit = payload
+                font = self._fit(d, list(lines) + [credit], CARD["size"], CARD["weight"])
+                pitch = CARD["pitch"] * font.size
+                d.text((W / 2, CARD["last_y"]), credit, font=font, fill=255, anchor="ms")
                 for i, ln in enumerate(lines):
-                    d.text((W / 2, st["last_y"] - (len(lines) - 1 - i) * pitch), ln, font=font, fill=255, anchor="ms")
-                if sub:
-                    t = sub.upper()
-                    asm._tracked(d, t, self._fit(d, [t], SUB["size"], SUB["weight"], SUB["track"]), SUB["y"], SUB["track"])
+                    y = CARD["last_y"] - (1 + CARD["gap"]) * pitch - (len(lines) - 1 - i) * pitch
+                    d.text((W / 2, y), ln, font=font, fill=255, anchor="ms")
             else:
                 name, count = payload
                 font = asm._font(True, NAME["size"], NAME["weight"])
@@ -275,10 +275,10 @@ class Short:
         """[(first frame, end frame, the words)] in order of appearance."""
         rows = []
         for kind, payload, j0, j1, *_ in sorted(self.texts, key=lambda t: t[2]):
-            if kind in ("say", "closing"):
+            if kind == "say":
                 words = " / ".join(payload)
             elif kind == "card":
-                words = " / ".join(payload[0]) + " / " + payload[1].upper()
+                words = " / ".join(payload[0]) + " // " + payload[1]
             else:
                 words = f"{payload[0]} / {payload[1]}"
             rows.append((j0, min(j1, self.total), words))

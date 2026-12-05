@@ -28,8 +28,8 @@
       "id": "cold",
       "src": "02_dutch",
       "from": 1110,
-      "to": 1137,
-      "frames": 27,
+      "to": 1140,
+      "frames": 30,
       "window": [
         700,
         900,
@@ -46,7 +46,7 @@
       "src": "intro",
       "from": 198,
       "to": 318,
-      "frames": 35,
+      "frames": 36,
       "cut": "hard"
     },
     {
@@ -54,7 +54,7 @@
       "src": "film",
       "from": 560,
       "to": 692,
-      "frames": 48,
+      "frames": 60,
       "cut": "flare"
     },
     {
@@ -122,9 +122,9 @@
       "08_cove",
       2890,
       [
-        600,
-        930,
-        1.45
+        540,
+        905,
+        1.3
       ]
     ],
     [
@@ -165,18 +165,13 @@
       1.3
     ],
     "label_frames": 34,
-    "closing": [
-      "Whatever you",
-      "can imagine,",
+    "card": [
+      "Whatever you can imagine,",
       "you can build."
     ],
-    "closing_frames": 54,
-    "credit": [
-      "Built with",
-      "Claude Fable 5.2"
-    ],
-    "credit_sub": "Film + code on GitHub",
-    "credit_frames": 60
+    "credit": "Built with Claude Fable 5.2",
+    "card_frames": 80,
+    "pull_back_frames": 40
   },
   "versions": {
     "a": {

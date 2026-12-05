@@ -32,7 +32,9 @@ def main():
     sh = short.Short(a.version)
     video = paths.OUTPUT / f"aquarium_dream_short_{a.version}.mp4"
     video45 = paths.OUTPUT / f"aquarium_dream_short_{a.version}_4x5.mp4"
-    fps, total = sh.fps, sh.total
+    cap = cv2.VideoCapture(str(video))
+    fps, total = sh.fps, min(sh.total, int(cap.get(cv2.CAP_PROP_FRAME_COUNT)) - 1)   # the muxer may drop the last frame to end with the sound
+    cap.release()
     sec = lambda j: f"{j / fps:.2f}s"  # noqa: E731
     light = next(s for s in sh.shots if s["id"] == "light")["start"]
     mid_cut = sh.flares[len(sh.flares) // 2]
@@ -43,7 +45,7 @@ def main():
         "04_first_cut": ([sh.flares[0] + k for k in range(-3, 9)], 300, 12),
         "05_middle_cut": ([mid_cut + k for k in range(-3, 9)], 300, 12),
         "06_last_cut": ([sh.flares[-1] + k for k in range(-3, 9)], 300, 12),
-        "07_closing_lines": ([sh.finale_start + k for k in range(28, 88, 6)], 360, 10),
+        "07_closing_lines": ([sh.finale_start + k for k in range(30, total - sh.finale_start, 10)][:11], 330, 11),
         "08_phone_size": ([0, light + 20, sh.flares[0] + 14, mid_cut + 12, total - 1], 390, 5),
     }
     wanted = sorted({j for v in plan.values() for j in v[0] if 0 <= j < total})
@@ -51,8 +53,8 @@ def main():
     for name, (js, width, cols) in plan.items():
         js = [j for j in js if j in got]
         cv2.imwrite(str(out / f"{name}.jpg"), ev.sheet([got[j] for j in js], [sec(j) for j in js], width, cols), [cv2.IMWRITE_JPEG_QUALITY, 90])
-    g45 = ev.grab(video45, [0, sh.flares[0] + 14, total - 1])
-    cv2.imwrite(str(out / "09_four_by_five_file.jpg"), ev.sheet(list(g45.values()), [sec(j) for j in g45], 432, 3), [cv2.IMWRITE_JPEG_QUALITY, 90])
+    g45 = ev.grab(video45, [0, sh.flares[0] + 14, sh.flares[3] + 14, sh.finale_start + 40, total - 1])
+    cv2.imwrite(str(out / "09_four_by_five_file.jpg"), ev.sheet(list(g45.values()), [sec(j) for j in g45], 432, 5), [cv2.IMWRITE_JPEG_QUALITY, 90])
     for j in (0, total - 1):
         cv2.imwrite(str(out / f"full_{j:03d}.png"), got[j])
 
@@ -69,12 +71,14 @@ def main():
         if speed > 1.2:
             what += f" (played {speed:.1f}x)"
         how = {"flare": "cut inside a flare of the tank's lamp", "hard": "hard cut", "none": "continuous"}[s["cut"]]
+        if s["window"]:
+            what += ", framed close" if s["window"][2] > 1.5 else ", framed tight"
         lines.append(f"| {sec(s['start'])} | {s['n'] / fps:.2f} s | {what} | {how} |")
     lines += ["", "## Type on screen", ""]
-    for t in sorted(sh.texts, key=lambda t: t[2]):
-        lines.append(f"- {sec(t[2])} to {sec(min(t[3], total))}: {t[1]}")
+    for j0, j1, words in sh.text_table():
+        lines.append(f"- {sec(j0)} to {sec(min(j1, total))}: {words}")
     x0, y0, x1, y1 = sh.type_box()
-    lines += ["", f"All type falls inside x {x0} to {x1}, y {y0} to {y1} of the 1080x1920 frame; the 4:5 file keeps y {sh.cfg['crop45_top']} to {sh.cfg['crop45_top'] + 1350}.",
+    lines += ["", f"All type falls inside x {x0} to {x1}, y {y0} to {y1} of the 1080x1920 frame; the 4:5 file keeps y {sh.cfg['crop45_top']} to {sh.cfg['crop45_top'] + 1350} (easing up to {sh.cfg.get('crop45_top_end', sh.cfg['crop45_top'])} as the camera pulls back at the end), so the lowest type is at least {sh.cfg.get('crop45_top_end', sh.cfg['crop45_top']) + 1350 - y1} px above its bottom edge. In the 9:16 file the rows below the type are left clear on purpose: a full-screen player puts its own caption and buttons there.",
               "", "## Files", "",
               "- 01_overview.jpg: every 15th frame of the whole short",
               "- 02_first_0.6s.jpg: the first 20 frames, every 2nd (frame 0 is the cover)",
@@ -82,7 +86,7 @@ def main():
               "- 04_first_cut.jpg, 05_middle_cut.jpg, 06_last_cut.jpg: twelve consecutive frames around three changes of scape",
               "- 07_closing_lines.jpg: the closing lines arriving, every 6th frame",
               "- 08_phone_size.jpg: five frames at the width of a phone screen (390 px)",
-              "- 09_four_by_five_file.jpg: three frames of the 4:5 file",
+              "- 09_four_by_five_file.jpg: five frames of the 4:5 file",
               "- full_000.png and the last frame at full size"]
     (out / "facts.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"wrote {out}")

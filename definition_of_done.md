@@ -3,15 +3,18 @@
 Every criterion names the check that can fail it. Automated checks live in
 `src/qa/checks.py` and run with `python src/qa/checks.py`.
 
+The timeline numbers every frame of footage and render; the film shown is a cut of
+those frames (`config/timeline.json`, `edit`). Checks on the finished file follow the cut.
+
 ## Final video (`output/aquarium_dream.mp4`)
 
 | # | Criterion | Check |
 |---|---|---|
-| V1 | H.264, yuv420p, 1080x1920, 30 fps, 105 to 125 s, AAC stereo 48 kHz, under 95 MB, moov atom at the front | `checks.py container` (ffprobe) |
-| V2 | The first 16.6 s is the owner's clip, changed only by rotation and tonemapping: mean SSIM 0.95 or higher against the tonemapped source | `checks.py intro_ssim` |
+| V1 | H.264, yuv420p, 1080x1920, 30 fps, 80 to 100 s, AAC stereo 48 kHz, under 95 MB, moov atom at the front | `checks.py container` (ffprobe) |
+| V2 | The film opens with the owner's clip, changed only by rotation and tonemapping and, since the owner's decision of 2026-12-05, by the cut (still stretches dropped, the light-fitting played at twice its speed): every frame shown is the clip's own frame, mean SSIM 0.95 or higher against the tonemapped source | `checks.py intro_ssim` |
 | V3 | Hand-off from real to rendered footage has no jump: the frame difference at the seam is no more than 1.5x the median of the 30 frame differences either side | `checks.py seam` |
-| V4 | No black frames and no frozen run longer than 3 frames after 18.5 s | `checks.py frames` |
-| V5 | Ten scapes, each on screen 7 s or more, in the order Iwagumi, Dutch, Mountain, Forest, Riverbed, Jungle, Blackwater, Lotus pond, Cove, Floating Islands | `checks.py timeline` against `config/timeline.json` |
+| V4 | No black frames and no frozen run longer than 3 frames once the water starts to rise | `checks.py frames` |
+| V5 | Ten scapes, each on screen 7 s or more in the film as cut (counting the changes of scape either side), in the order Iwagumi, Dutch, Mountain, Forest, Riverbed, Jungle, Blackwater, Lotus pond, Cove, Floating Islands | `checks.py timeline` against `config/timeline.json` |
 | V6 | Thirteen captions appear at their configured times and the caption text passes a spell check | `checks.py captions` |
 | V7 | Audio peak at or below -1 dBFS, integrated loudness between -18 and -14 LUFS | `checks.py audio` (ffmpeg ebur128) |
 
@@ -25,7 +28,7 @@ Every criterion names the check that can fail it. Automated checks live in
 | R4 | Red shrimp in at least two scapes; a snail in at least one | `checks.py livestock` |
 | R5 | Coordinator scores each scape still 4 of 5 or higher on: scale, light match, contact shadows, water and glass optics, animal motion | Scores recorded in `review/scores.md` |
 | R6 | A fresh-context reviewer lists what reveals CG in each still; each item is fixed or justified | Recorded in `review/scores.md` |
-| R8 | One shoal for the whole film: every scape poses the same simulated fish, and no fish moves more than 4.5 mm in one frame anywhere in the run, so the shoal's path is unbroken through every transition | `checks.py livestock` |
+| R8 | One shoal for the whole film: every scape poses the same simulated fish, and no fish moves more than 4.5 mm in one frame anywhere in the run, so the shoal's path is unbroken through every transition. (The cut may skip time only where the framing changes from wide to close; within one framing, and through every change of scape, time is continuous.) | `checks.py livestock` |
 | R10 | A fish goes where it points: over the whole run no fish moves backward along its own heading (it turns its body to change course) | `checks.py livestock` |
 | R9 | Every scape leaves the shoal open water: fewer than 2% of fish positions within 11 mm of scape geometry while it is on screen | `[swim]` line printed by every single-frame build of `src/blender/build.py` |
 | R7 | Owner approves the ten design stills (Gate 2) and the final video (Gate 4) | Recorded in `progress_tracking.json` |

@@ -29,11 +29,12 @@ import numpy as np
 SRC = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(SRC), str(SRC / "plate")]
 import paths  # noqa: E402
+import timeline as film_timeline  # noqa: E402
 
 # --- constants from definition_of_done.md and the brief ------------------------
 
 W, H, FPS = 1080, 1920, 30
-DURATION_S = (105.0, 125.0)
+DURATION_S = (80.0, 100.0)             # the film as cut (config/timeline.json "edit")
 MAX_BYTES = 95_000_000             # "under 95 MB": decimal MB, the stricter reading
 SSIM_MIN = 0.95
 SEAM_FACTOR = 1.5
@@ -58,7 +59,7 @@ SCAPES = ["01_iwagumi", "02_dutch", "06_mountain", "03_forest", "09_riverbed",
           "07_jungle", "04_blackwater", "10_lotus", "08_cove", "05_floating"]
 SCAPE_MIN_FRAMES = 210
 CAPTIONS_MIN = 7
-CAPTION_BAND = (1490, 1650)        # rows; assemble.py sets the lead on a baseline at 1566 and the capitals at 1634
+CAPTION_BAND = (1490, 1650)        # rows; assemble.py sets the lead on a baseline at 1566 and the capitals at 1640
 CAPTION_DARK = 0.6                 # a pixel is ink if darker than 0.6 x the clean band's median
 CAPTION_MIN_GAIN = 0.01            # ink must cover 1% more of the band than at a clean frame...
 CAPTION_MIN_RATIO = 2.0            # ...and at least twice as much
@@ -126,6 +127,10 @@ class Ctx:
 
     def timeline(self):
         return json.loads(Path(self.timeline_path).read_text(encoding="utf-8-sig"))
+
+    def cut(self):
+        """The film as shown: the timeline's frames in the order and at the speed its "edit" list gives."""
+        return film_timeline.Cut(self.timeline())
 
     def make_camera(self):
         if self.camera is not None:
@@ -281,16 +286,23 @@ def check_container(ctx):
 # --- V2 intro SSIM --------------------------------------------------------------
 
 def check_intro_ssim(ctx):
+    """The filmed opening as shown against the same frames of the tonemapped clip.
+    The cut may drop still stretches and play the light-fitting faster; every frame
+    that is shown must still be the clip's own frame."""
     path = need_file(ctx.video, "video")
     intro = need_file(ctx.intro, "tonemapped intro")
-    n = handoff_frame(ctx.timeline())
+    cut = ctx.cut()
+    h = handoff_frame(ctx.timeline())
+    shots = [x for x in cut.shots if x["from"] < h]
+    n = cut.out_frame(h)                             # output frames that show the clip
     have = frame_count(ctx, path)
     if have < n:
         raise CheckFailed(f"video has {have} frames, fewer than the {n}-frame intro")
     iw, ih = video_size(ctx, intro)
+    pick = "+".join(f"between(n\\,{x['from']}\\,{min(x['to'], h) - 1})*not(mod(n-{x['from']}\\,{x['speed']}))" for x in shots)
     # scale the film to the intro's size so a wrong-size film is still compared on content
     graph = (f"[0:v]trim=end_frame={n},setpts=PTS-STARTPTS,scale={iw}:{ih}[a];"
-             f"[1:v]trim=end_frame={n},setpts=PTS-STARTPTS[b];[a][b]ssim")
+             f"[1:v]select='{pick}',setpts=N/FRAME_RATE/TB[b];[a][b]ssim")
     rc, out, err = run_cmd(["ffmpeg", "-hide_banner", "-nostats", "-nostdin", "-i", str(path), "-i", str(intro),
                             "-filter_complex", graph, "-an", "-f", "null", "-"])
     m = re.findall(r"SSIM Y:([\d.]+).*?All:([\d.]+)", err)
@@ -298,14 +310,16 @@ def check_intro_ssim(ctx):
         raise CheckFailed(f"ffmpeg ssim failed: {err.strip().splitlines()[-1] if err.strip() else rc}")
     y, allv = float(m[-1][0]), float(m[-1][1])
     ok = allv >= SSIM_MIN
-    return ok, f"mean SSIM {allv:.4f} (Y {y:.4f}) over frames 0-{n - 1}", "" if ok else f"SSIM {allv:.4f} < {SSIM_MIN}"
+    kept = sum(len(range(x["from"], min(x["to"], h), x["speed"])) for x in shots)
+    value = f"mean SSIM {allv:.4f} (Y {y:.4f}) over output frames 0-{n - 1} ({kept} of the clip's {h} frames shown)"
+    return ok, value, "" if ok else f"SSIM {allv:.4f} < {SSIM_MIN}"
 
 
 # --- V3 seam --------------------------------------------------------------------
 
 def check_seam(ctx):
     path = need_file(ctx.video, "video")
-    h0 = handoff_frame(ctx.timeline())            # first rendered frame
+    h0 = ctx.cut().out_frame(handoff_frame(ctx.timeline()))            # first frame after the filmed footage, as shown
     first, last = h0 - 1 - SEAM_WINDOW, h0 + SEAM_WINDOW
     if frame_count(ctx, path) <= last:
         raise CheckFailed(f"video too short: need frames {first}-{last}")
@@ -333,7 +347,7 @@ def check_seam(ctx):
 def check_frames(ctx):
     path = need_file(ctx.video, "video")
     total = frame_count(ctx, path)
-    start = int(round(FRAMES_AFTER_S * FPS))
+    start = ctx.cut().out_frame(int(round(FRAMES_AFTER_S * FPS)))   # FRAMES_AFTER_S is in the timeline's own time
     if total <= start:
         raise CheckFailed(f"video has only {total} frames; nothing after {FRAMES_AFTER_S}s")
     fade_from = total - END_FADE_FRAMES
@@ -379,17 +393,24 @@ def check_frames(ctx):
 
 def check_timeline(ctx):
     tl = ctx.timeline()
+    cut = ctx.cut()
     fps = tl.get("fps", FPS)
     scapes = [s for s in tl["segments"] if s["kind"] == "scape"]
     ids = [s["id"] for s in scapes]
     lens = {s["id"]: s["end"] - s["start"] for s in scapes}
-    total = int(tl["total_frames"])
+    seen = cut.on_screen()
+    total = cut.total
     bad = []
     if ids != SCAPES:
         bad.append(f"scapes {ids} != {SCAPES}")
     short = [f"{k} {v}f" for k, v in lens.items() if v < SCAPE_MIN_FRAMES]
     if short:
         bad.append(f"shorter than {SCAPE_MIN_FRAMES} frames: {', '.join(short)}")
+    brief = [f"{k} {v}f" for k, v in seen.items() if v < SCAPE_MIN_FRAMES]
+    if brief:
+        bad.append(f"on screen for under {SCAPE_MIN_FRAMES} frames in the cut: {', '.join(brief)}")
+    if cut.shots[-1]["to"] != int(tl["total_frames"]):
+        bad.append(f"the cut ends at timeline frame {cut.shots[-1]['to']}, the timeline at {tl['total_frames']}")
     secs = total / fps
     if not DURATION_S[0] <= secs <= DURATION_S[1]:
         bad.append(f"total {secs:.2f}s outside {DURATION_S[0]:.0f}-{DURATION_S[1]:.0f}s")
@@ -397,11 +418,12 @@ def check_timeline(ctx):
         have = frame_count(ctx, ctx.video)
         vid = f"video {have} frames"
         if abs(have - total) > 1:
-            bad.append(f"video has {have} frames, timeline {total}")
+            bad.append(f"video has {have} frames, the cut {total}")
     except CheckFailed as e:
         vid = "video unreadable"
         bad.append(str(e))
-    value = f"{len(ids)} scapes, min {min(lens.values(), default=0)}f, total {total}f = {secs:.2f}s; {vid}"
+    value = (f"{len(ids)} scapes, least on screen {min(seen.values(), default=0)}f, "
+             f"total {total}f = {secs:.2f}s; {vid}")
     return not bad, value, "; ".join(bad)
 
 
@@ -422,9 +444,8 @@ def spelling_errors(text):
     return bad
 
 
-def caption_frames(tl, total):
-    """(caption, middle frame, nearest caption-free frame) for each caption."""
-    caps = tl["captions"]
+def caption_frames(caps, total):
+    """(caption, middle frame, nearest caption-free frame) for each caption; caps carry start and end in output frames."""
 
     def covered(f, margin=2):
         return any(c["start"] - margin <= f < c["end"] + margin for c in caps)
@@ -445,8 +466,7 @@ def caption_frames(tl, total):
 
 
 def check_captions(ctx):
-    tl = ctx.timeline()
-    caps = tl.get("captions", [])
+    caps = ctx.cut().captions()
     bad = []
     if len(caps) < CAPTIONS_MIN:
         bad.append(f"{len(caps)} captions < {CAPTIONS_MIN}")
@@ -459,7 +479,7 @@ def check_captions(ctx):
         path = need_file(ctx.video, "video")
         total = frame_count(ctx, path)
         w, h = video_size(ctx, path)
-        plan = caption_frames(tl, total)
+        plan = caption_frames(caps, total)
         wanted = sorted({f for _, m, r in plan for f in (m, r) if f is not None and 0 <= f < total})
         if not wanted:
             raise CheckFailed("no caption frames inside the video")

@@ -97,6 +97,66 @@ def dim_spill(img, fill, frame=None):
     k = (SPILL_DIM * fill) * spill_matte(frame)[..., None]
     return img * (1.0 - k * np.array([1.05, 0.97, 1.04], np.float32))
 
+PANE_SLAT = (2.4, 6.0)    # px: the slats are finer than the first (vertically) and longer than the second (horizontally)
+PANE_MIX = 1.0            # share of the slat pattern taken out inside the side panes
+FALLOFF = (1.035, 0.93)   # light at the waterline and at the bed, relative to the render: brighter near the lamp
+
+
+def pane_matte(frame=None, level_mm=268.0):
+    """1 over the two side panes as the camera sees them through the front glass. The
+    renders show the scape mirrored in those panes as fine horizontal slats, which
+    reads as an artefact; the compositor takes the slat pattern out there."""
+    import camera_move
+    off = camera_move.offset(frame) if frame is not None else np.zeros(3)
+    key = ("pane", round(level_mm, 1), tuple(np.round(off, 1)))
+    if key not in _cache:
+        cam = Camera() if frame is None else Camera().at_frame(frame)
+        room = json.loads((paths.CONFIG / "room.json").read_text(encoding="utf-8"))
+        z0 = room["floor_z"] + room["tray"]["height"] + 1.0
+        m = np.zeros((H, W), np.uint8)
+        for x in (5.5, 294.5):
+            px = cam.project([(x, 0, z0), (x, 300, z0), (x, 300, level_mm), (x, 0, level_mm)])
+            cv2.fillConvexPoly(m, cv2.convexHull(np.round(px).astype(np.int32)), 255)
+        _cache[key] = cv2.GaussianBlur(m.astype(np.float32) / 255.0, (0, 0), 5)
+    return _cache[key]
+
+
+def falloff_field(frame=None, level_mm=268.0):
+    """Gain over the wet part of the tank: a little brighter under the lamp, a little darker at the bed."""
+    import camera_move
+    off = camera_move.offset(frame) if frame is not None else np.zeros(3)
+    key = ("fall", round(level_mm, 1), tuple(np.round(off, 1)))
+    if key not in _cache:
+        cam = Camera() if frame is None else Camera().at_frame(frame)
+        top = float(cam.project([(150, 0, level_mm)])[0][1])
+        bot = float(cam.project([(150, 0, 5.0)])[0][1])
+        yy = np.arange(H, dtype=np.float32)[:, None]
+        t = np.clip((yy - top) / max(bot - top, 1.0), 0, 1)
+        g = FALLOFF[0] + (FALLOFF[1] - FALLOFF[0]) * t
+        m = wet_matte(level_mm, frame=frame)
+        _cache[key] = (1.0 + (g - 1.0) * m)[..., None].astype(np.float32)
+    return _cache[key]
+
+
+def grade(img, frame, level_mm, window=None):
+    """Finishing done to the rendered picture before grain, once the tank is full:
+    take the slats out of the reflections in the side panes, and shape the light top to bottom.
+
+    The slats are fine horizontal lines: detail that changes quickly down the picture
+    and slowly across it. That part alone is estimated (fine vertical detail, smoothed
+    along the rows) and subtracted inside the panes, so leaves and stems seen directly
+    through the glass there keep their edges."""
+    if level_mm < 267.0:
+        return img
+    pm, ff = pane_matte(frame, level_mm), falloff_field(frame, level_mm)
+    z = 1.0
+    if window is not None:
+        pm, ff, z = crop_zoom(pm, window), crop_zoom(ff[..., 0], window)[..., None], window[2]
+    fine = img - cv2.GaussianBlur(img, (0, 0), sigmaX=0.01, sigmaY=PANE_SLAT[0] * z)
+    slats = cv2.GaussianBlur(fine, (0, 0), sigmaX=PANE_SLAT[1] * z, sigmaY=0.01)
+    return (img - slats * (PANE_MIX * pm)[..., None]) * ff
+
+
 def grain(shape, luma, rng, stats=None):
     """Luma-weighted noise shaped like the footage's: slightly soft, strongest in the mid-tones."""
     if stats is None:
@@ -151,7 +211,7 @@ def composite(render_linear, level_mm=268.0, seed=0, use_plate=True, add_grain=T
     if window is not None and plate_weight <= 0:
         scale = render_linear.shape[1] / W
         disp = colour.linear_to_display(crop_zoom(render_linear, window, scale).astype(np.float64)).astype(np.float32)
-        out = unsharp(disp)
+        out = grade(unsharp(disp), frame, level_mm, window)
         fill = min(1.0, max(0.0, (level_mm - 39.0) / 229.0))
         if fill > 0:
             k = (SPILL_DIM * fill) * crop_zoom(spill_matte(frame), window)[..., None]
@@ -167,7 +227,7 @@ def composite(render_linear, level_mm=268.0, seed=0, use_plate=True, add_grain=T
     disp = colour.linear_to_display(render_linear.astype(np.float64)).astype(np.float32)
     if disp.shape[:2] != (H, W):
         disp = cv2.resize(disp, (W, H), interpolation=cv2.INTER_CUBIC)
-    sharp = unsharp(disp)
+    sharp = grade(unsharp(disp), frame, level_mm)
     if use_plate and plate_weight > 0:
         # plate_weight falls to 0 once the camera leaves the filmed position, where
         # the plate no longer lines up and the render carries the whole frame.

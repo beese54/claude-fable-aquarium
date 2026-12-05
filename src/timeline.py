@@ -28,11 +28,11 @@ def _awakening():
 MIX = (0.18, 0.82)
 
 
-def visible():
+def visible(tl=None):
     """{scape id: (first, last)}: the frames each scape is on screen for, counting
     the part of the transitions on either side where it is still (or already) seen.
     These are the frames that must be rendered. Film order."""
-    segs = _TL["segments"]
+    segs = (tl or _TL)["segments"]
     out = {}
     for i, s in enumerate(segs):
         if s["kind"] != "scape":
@@ -106,3 +106,113 @@ def lamp_pulse(frame):
     if x <= 0 or x >= 1:
         return 0.0
     return _smooth(x * 2) if x < 0.5 else _smooth((1 - x) * 2)
+
+
+# --- the cut ---------------------------------------------------------------------
+# Renders, the shoal and the camera move are all numbered in timeline frames, and
+# stay that way. The film that is shown is a cut of those frames: config/timeline.json
+# "edit" lists runs of timeline frames in the order they are shown, optionally
+# faster (a whole-number speed) or through a closer framing. A cut from a wide
+# run to a closer framing may skip time; from the closer framing back to the wide
+# run time is continuous, so the fish never jump inside one framing.
+
+class Cut:
+    """The film as shown, for one timeline (a dict as read from timeline.json)."""
+
+    def __init__(self, tl=None):
+        self.tl = tl or _TL
+        shots = self.tl.get("edit") or [{"id": "all", "from": 0, "to": self.tl["total_frames"]}]
+        self.shots, o = [], 0
+        for s in shots:
+            d = dict(s)
+            d.setdefault("speed", 1)
+            d.setdefault("window", None)
+            d.setdefault("window_to", None)
+            d["n"] = -(-(d["to"] - d["from"]) // d["speed"])
+            d["o0"] = o
+            o += d["n"]
+            self.shots.append(d)
+        self.total = o
+
+    def src_at(self, j):
+        """(shot, timeline frame) shown at output frame j."""
+        for s in self.shots:
+            if s["o0"] <= j < s["o0"] + s["n"]:
+                return s, s["from"] + (j - s["o0"]) * s["speed"]
+        raise ValueError(f"output frame {j} is outside the film")
+
+    def window_at(self, j):
+        """The closer framing at output frame j as (centre x, centre y, zoom), or None for the full frame."""
+        s, _ = self.src_at(j)
+        if not s["window"]:
+            return None
+        u = (j - s["o0"]) / max(1, s["n"] - 1)
+        w0, w1 = s["window"], s["window_to"] or s["window"]
+        return tuple(a + (b - a) * u for a, b in zip(w0, w1))
+
+    def out_frame(self, n):
+        """The output frame at which timeline frame n is shown; if n was cut out, the next frame shown after it."""
+        for s in self.shots:
+            if n < s["from"]:
+                return s["o0"]
+            if n < s["to"]:
+                return s["o0"] + (n - s["from"]) // s["speed"]
+        return self.total
+
+    def captions(self):
+        """Captions with start and end in output frames. A caption is placed either by
+        "at": [shot id, frames into the shot] and "for": frames, or by timeline frames in "start"/"end"."""
+        by_id = {s["id"]: s for s in self.shots}
+        out = []
+        for c in self.tl.get("captions", []):
+            d = dict(c)
+            if "at" in c:
+                d["start"] = by_id[c["at"][0]]["o0"] + c["at"][1]
+                d["end"] = d["start"] + c["for"]
+            else:
+                d["start"], d["end"] = self.out_frame(c["start"]), self.out_frame(c["end"])
+            out.append(d)
+        return out
+
+    def on_screen(self):
+        """{scape id: output frames in which it is seen}, counting the changes of scape on either side."""
+        out = {}
+        for sid, (first, last) in visible(self.tl).items():
+            out[sid] = sum(len(range(max(s["from"], first), min(s["to"], last + 1), s["speed"]))
+                           for s in self.shots if s["from"] <= last and s["to"] > first)
+        return out
+
+
+_cut = None
+
+
+def _default():
+    global _cut
+    if _cut is None:
+        _cut = Cut()
+    return _cut
+
+
+def edit():
+    return _default().shots
+
+
+def total_out():
+    """Length of the film as shown, in frames."""
+    return _default().total
+
+
+def src_at(j):
+    return _default().src_at(j)
+
+
+def window_at(j):
+    return _default().window_at(j)
+
+
+def out_frame(n):
+    return _default().out_frame(n)
+
+
+def captions_out():
+    return _default().captions()

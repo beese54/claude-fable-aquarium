@@ -6,11 +6,11 @@
       1000
     ],
     "y": [
-      285,
-      1560
+      330,
+      1556
     ]
   },
-  "crop45_top": 232,
+  "crop45_top": 285,
   "names": {
     "01_iwagumi": "Iwagumi",
     "02_dutch": "Dutch garden",
@@ -28,122 +28,171 @@
       "id": "cold",
       "src": "02_dutch",
       "from": 1110,
-      "to": 1146,
-      "frames": 36,
+      "to": 1140,
+      "frames": 30,
       "window": [
-        720,
-        878,
+        700,
+        900,
         1.7
       ],
       "window_to": [
-        720,
-        878,
-        1.82
+        700,
+        900,
+        1.8
       ]
     },
     {
       "id": "hands",
       "src": "intro",
-      "from": 150,
+      "from": 198,
       "to": 318,
-      "frames": 30,
-      "cut": "flare"
-    },
-    {
-      "id": "wait",
-      "src": "intro",
-      "from": 318,
-      "to": 414,
-      "frames": 4
+      "frames": 20,
+      "cut": "hard"
     },
     {
       "id": "light",
       "src": "intro",
-      "from": 414,
-      "to": 446,
-      "frames": 16
-    },
-    {
-      "id": "settle",
-      "src": "intro",
-      "from": 446,
+      "from": 412,
       "to": 499,
-      "frames": 8
+      "frames": 15,
+      "cut": "hard"
     },
     {
       "id": "rise",
       "src": "film",
       "from": 560,
       "to": 692,
-      "frames": 44
+      "frames": 46
     },
     {
       "id": "01_iwagumi",
       "src": "01_iwagumi",
-      "from": 692,
-      "to": 722,
-      "frames": 30,
-      "label": true
+      "from": 730,
+      "to": 766,
+      "frames": 36,
+      "cut": "flare",
+      "label": true,
+      "window": [
+        540,
+        905,
+        1.3
+      ]
     }
   ],
   "montage": [
     [
       "02_dutch",
-      1040
+      1040,
+      [
+        540,
+        905,
+        1.3
+      ]
     ],
     [
       "09_riverbed",
-      1850
+      1850,
+      [
+        540,
+        905,
+        1.3
+      ]
     ],
     [
       "07_jungle",
-      2110
+      2110,
+      [
+        540,
+        905,
+        1.3
+      ]
     ],
     [
       "06_mountain",
-      1300
+      1300,
+      [
+        540,
+        905,
+        1.3
+      ]
     ],
     [
       "04_blackwater",
-      2360
+      2360,
+      [
+        540,
+        905,
+        1.3
+      ]
     ],
     [
       "10_lotus",
-      2640
+      2640,
+      [
+        540,
+        905,
+        1.3
+      ]
     ],
     [
       "03_forest",
-      1560
+      1560,
+      [
+        540,
+        905,
+        1.3
+      ]
     ],
     [
       "08_cove",
-      2890
+      2890,
+      [
+        540,
+        905,
+        1.3
+      ]
     ]
   ],
-  "beat": 30,
-  "finale": [
-    "05_floating",
-    3200
+  "beats": [
+    37,
+    36,
+    37,
+    37,
+    44,
+    36,
+    37,
+    36
   ],
-  "payoff": {
-    "label_frames": 30,
-    "lines": [
-      "Whatever you can imagine,",
+  "finale": {
+    "src": "05_floating",
+    "from": 3200,
+    "window": [
+      540,
+      905,
+      1.3
+    ],
+    "label_frames": 36,
+    "closing": [
+      "Whatever you",
+      "can imagine,",
       "you can build."
     ],
-    "lines_at": 34,
-    "lines_for": 44,
-    "credit": "Built with Claude Fable 5.2",
-    "credit_at": 82,
-    "credit_for": 48
+    "closing_frames": 38,
+    "credit": [
+      "Built with",
+      "Claude Fable 5.2"
+    ],
+    "credit_sub": "Full film + code on GitHub",
+    "credit_frames": 75
   },
   "versions": {
     "a": {
       "texts": [
         {
-          "style": "lead",
-          "ink": "light",
-          "text": "I didn’t build this aquarium.",
+          "say": [
+            "None of this",
+            "is real."
+          ],
           "from": [
             "cold",
             0
@@ -154,27 +203,31 @@
           ]
         },
         {
-          "style": "lead",
-          "text": "I filmed an empty tank.",
+          "say": [
+            "I filmed",
+            "an empty tank."
+          ],
           "from": [
             "hands",
-            1
+            0
           ],
           "to": [
             "light",
-            2
+            8
           ]
         },
         {
-          "style": "lead",
-          "text": "Claude built ten worlds in it.",
+          "say": [
+            "Claude, an AI, built",
+            "ten worlds in it."
+          ],
           "from": [
             "light",
-            12
+            8
           ],
           "to": [
             "01_iwagumi",
-            -1
+            0
           ]
         }
       ]
@@ -182,9 +235,10 @@
     "b": {
       "texts": [
         {
-          "style": "lead",
-          "ink": "light",
-          "text": "This aquarium doesn’t exist.",
+          "say": [
+            "None of this",
+            "is real."
+          ],
           "from": [
             "cold",
             0
@@ -195,30 +249,35 @@
           ]
         },
         {
-          "style": "lead",
-          "text": "The tank is real.",
+          "say": [
+            "A real tank,",
+            "filmed empty."
+          ],
           "from": [
             "hands",
-            1
+            0
           ],
           "to": [
             "light",
-            2
+            8
           ]
         },
         {
-          "style": "lead",
-          "text": "Claude built ten worlds in it.",
+          "say": [
+            "Claude, an AI, built",
+            "ten worlds in it."
+          ],
           "from": [
             "light",
-            12
+            8
           ],
           "to": [
             "01_iwagumi",
-            -1
+            0
           ]
         }
       ]
     }
-  }
+  },
+  "crop45_top_end": 245
 }

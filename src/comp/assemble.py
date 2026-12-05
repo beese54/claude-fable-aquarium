@@ -1,8 +1,12 @@
 """Assemble the film from the timeline.
 
-For every output frame this decides what is on screen (filmed intro, the held
-plate, a scape, or a transition between two), composites it into the filmed
-room, adds the caption, and pipes the frame to ffmpeg. Rendered frames are read
+The timeline (config/timeline.json) numbers every frame of the footage, the
+renders, the shoal and the camera move. The film shown is a cut of those frames
+(the timeline's "edit" list): runs of timeline frames in order, some faster,
+some through a closer framing. For every output frame this finds the timeline
+frame and framing, decides what is on screen there (filmed intro, the held
+plate, a scape, or a change between two), composites it into the filmed room,
+adds the caption, and pipes the frame to ffmpeg. Rendered frames are read
 from <work>/renders/<scape id>/<frame:05d>.exr; if a frame is missing the
 nearest rendered one is used, so a rough cut can be made from a sparse draft.
 
@@ -92,7 +96,7 @@ def scape_frame(scape, n, grain=True, window=None):
 
 
 _settle = {}
-SETTLE_FRAMES = 45
+SETTLE_FRAMES = 20
 FINE_FRAMES = 10          # frames over which the last filmed frame's fine detail and grain ease out
 HANDOVER = 24             # frames over which the first rendered scene eases in over the filmed tank
 
@@ -186,18 +190,53 @@ def transition_mix(p):
     return _smooth(timeline.MIX[0], timeline.MIX[1], p)
 
 
-def transition_frame(a_img, b_img, p, k, bubbles, n=None):
+WIPES = ("rise", "sweep", "fall", "sweep_back")     # how the new scape arrives, in turn
+WIPE_SOFT = 0.30                                    # width of the wipe's soft edge, as a share of the tank
+WIPE_ROUGH = 0.10                                   # how far the edge wanders
+
+
+def wipe_field(style, seed):
+    """HxW float: where in the tank the new scape arrives first (0) and last (1), with a wandering edge."""
+    key = ("wipe", style, seed)
+    if key not in comp._cache:
+        yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+        up = np.clip((1250.0 - yy) / 730.0, 0, 1)
+        across = np.clip((xx - 60.0) / 960.0, 0, 1)
+        c = {"rise": up, "fall": 1 - up, "sweep": across, "sweep_back": 1 - across}[style]
+        r = np.random.default_rng(seed).standard_normal((H // 8, W // 8)).astype(np.float32)
+        r = cv2.resize(cv2.GaussianBlur(r, (0, 0), 11), (W, H), interpolation=cv2.INTER_CUBIC)
+        comp._cache[key] = c + WIPE_ROUGH * r / (np.abs(r).max() + 1e-9)
+    return comp._cache[key]
+
+
+def wipe_mix(mix, style, seed):
+    """Per-pixel share of the incoming scape when the change as a whole is `mix` (0..1) through.
+    Exactly 0 everywhere at mix 0 and exactly 1 everywhere at mix 1."""
+    front = -(0.5 * WIPE_SOFT + WIPE_ROUGH + 0.02) + mix * (1 + WIPE_SOFT + 2 * WIPE_ROUGH + 0.04)
+    t = np.clip((front - wipe_field(style, seed)) / WIPE_SOFT + 0.5, 0, 1)
+    return (t * t * (3 - 2 * t))[..., None]
+
+
+def transition_frame(a_img, b_img, p, k, bubbles, n=None, style="rise", seed=0):
     """a_img, b_img: display frames (already composited; either may be None where
     it is not seen). p: 0..1 through the transition.
 
-    One scape dissolves slowly into the next. The shoal is the same fish on the
-    same path in both pictures, so the fish stay solid and keep their course
-    while everything around them changes. A soft swell of light from the lamp
-    and a thin curtain of bubbles carry the change; neither is strong enough to
-    hide the fish."""
+    The next scape arrives through the water with a soft, wandering edge: rising
+    from the bed, falling from the surface, or crossing the tank. Only a band of
+    the tank is mid-change at any moment, so neither scape ghosts through the
+    other. The shoal is the same fish on the same path in both pictures, so the
+    fish stay solid and keep their course while everything around them changes.
+    A soft swell of light from the lamp and a thin curtain of bubbles carry the
+    change; neither is strong enough to hide the fish."""
     veil = math.sin(math.pi * p) ** 1.5
     mix = transition_mix(p)
-    img = b_img if a_img is None else a_img if b_img is None else a_img * (1 - mix) + b_img * mix
+    if a_img is None:
+        img = b_img
+    elif b_img is None:
+        img = a_img
+    else:
+        m_w = wipe_mix(mix, style, seed)
+        img = a_img * (1 - m_w) + b_img * m_w
     m = comp.wet_matte(frame=n)[..., None]
     # light gathers in the water from the top down
     yy = np.linspace(0, 1, H, dtype=np.float32)[:, None, None]
@@ -236,9 +275,10 @@ _caption_cache = {}
 # "lead" (the opening words of "text"); a caption without one is set in the
 # small capitals alone.
 LEAD_SIZE, LEAD_Y = 98, 1566
-REST_SIZE, REST_Y, REST_TRACK = 31, 1634, 0.36          # tracking in ems
-CREDIT_SIZE, CREDIT_Y, CREDIT_TRACK = 28, 1604, 0.42
-CREDIT_WEIGHT = 400                                      # the credit stands alone, so it is a step heavier than the capitals under a lead
+REST_SIZE, REST_Y, REST_TRACK = 44, 1640, 0.22          # tracking in ems; sized to read on a phone
+CREDIT_SIZE, CREDIT_Y, CREDIT_TRACK = 38, 1606, 0.26
+REST_WEIGHT = 500
+CREDIT_WEIGHT = 500
 TRACK_IN = 0.26                                          # extra tracking at the first frame
 REVEAL = 26                                              # frames the capitals take to draw together
 
@@ -292,7 +332,7 @@ def caption_layer(c, k):
             if w > W - 140:                                   # never run off the frame
                 font = _font(italic=True, size=int(LEAD_SIZE * (W - 140) / w), weight=400)
             d.text((W / 2, LEAD_Y), lead, font=font, fill=255, anchor="ms")
-            size, y, track, weight = REST_SIZE, REST_Y, REST_TRACK, 300
+            size, y, track, weight = REST_SIZE, REST_Y, REST_TRACK, REST_WEIGHT
         else:
             size, y, track, weight = CREDIT_SIZE, CREDIT_Y, CREDIT_TRACK, CREDIT_WEIGHT
         font = _jost(size, weight)
@@ -305,9 +345,10 @@ def caption_layer(c, k):
     return _caption_cache[key]
 
 
-def add_captions(img, n, timeline):
+def add_captions(img, n, captions):
+    """captions: dicts with text, lead, start, end, in the same frame numbering as n."""
     ink = np.array(CAPTION_INK, np.float32) / 255.0
-    for c in timeline["captions"]:
+    for c in captions:
         if not (c["start"] <= n < c["end"]):
             continue
         k = n - c["start"]
@@ -319,7 +360,7 @@ def add_captions(img, n, timeline):
         rise = int(round(9 * (1 - _smooth(0, CAPTION_FADE * 1.6, k))))
         if rise:
             lead = np.roll(lead, rise, axis=0)
-        alpha = np.clip(lead * a_lead * 0.88 + rest * a_rest * 0.80, 0, 1)[..., None]
+        alpha = np.clip(lead * a_lead * 0.90 + rest * a_rest * 0.92, 0, 1)[..., None]
         img = img * (1 - alpha) + ink * alpha
     return img
 
@@ -340,6 +381,10 @@ class Film:
             if s["kind"] == "scape":
                 last = s["id"]
         self.last_scape = last
+        self.wipe = {s["id"]: (WIPES[i % len(WIPES)], 100 + i)
+                     for i, s in enumerate(x for x in segs if x["kind"] == "transition" and "rise" not in x)}
+        self.captions = timeline.captions_out()
+        self.total = timeline.total_out()
 
     def segment(self, n):
         for s in self.tl["segments"]:
@@ -347,9 +392,9 @@ class Film:
                 return s
         raise ValueError(f"frame {n} is outside the timeline")
 
-    def frame(self, n, captions=True):
-        """The film's frame n. captions=False gives the picture alone (no caption, no closing fade),
-        for cuts that set their own type over it, such as the short."""
+    def frame(self, n, window=None):
+        """The picture at timeline frame n, without caption. window: a closer framing
+        (centre x, centre y, zoom), honoured where a scape alone is on screen."""
         s = self.segment(n)
         kind = s["kind"]
         if kind == "footage":
@@ -357,9 +402,9 @@ class Film:
         elif kind == "plate":
             img = plate_frame(n, hold_start=s["start"])
         elif kind == "scape":
-            img = scape_frame(s["id"], n)
+            img = scape_frame(s["id"], n, window=window)
         elif kind == "outro":
-            img = scape_frame(self.last_scape, n)
+            img = scape_frame(self.last_scape, n, window=window)
         elif kind == "transition":
             length = s["end"] - s["start"]
             k = n - s["start"]
@@ -386,13 +431,17 @@ class Film:
                 b = None if mix <= 0 else scape_frame(s["to"], n)
                 if s["id"] not in self.bubbles:
                     self.bubbles[s["id"]] = Bubbles(seed=s["start"], frames=length)
-                img = transition_frame(a, b, p, k, self.bubbles[s["id"]], n)
+                style, seed = self.wipe[s["id"]]
+                img = transition_frame(a, b, p, k, self.bubbles[s["id"]], n, style, seed)
         else:
             raise ValueError(kind)
-        if not captions:
-            return np.clip(img, 0, 1)
-        img = add_captions(img, n, self.tl)
-        fade = _smooth(self.tl["total_frames"], self.tl["total_frames"] - 18, n)   # ease to black at the very end
+        return np.clip(img, 0, 1)
+
+    def shown(self, j):
+        """Output frame j of the film as cut: the picture, its caption, and the closing fade."""
+        shot, n = timeline.src_at(j)
+        img = add_captions(self.frame(n, window=timeline.window_at(j)), j, self.captions)
+        fade = _smooth(self.total, self.total - 18, j)          # ease to black at the very end
         return np.clip(img * fade, 0, 1)
 
     def renders_needed(self):
@@ -407,7 +456,7 @@ def encode(film, out, first, last, half=False, crf=17, audio=None, preset="slow"
         cmd += ["-ss", f"{first / film.tl['fps']:.4f}", "-i", str(audio)]
     # The finished file must stay under 95 MB to live in the repo: cap the video
     # rate so that even a film that sits at the cap all the way through fits.
-    seconds = film.tl["total_frames"] / film.tl["fps"]
+    seconds = film.total / film.tl["fps"]
     rate = int(min(9000, 0.93 * 95 * 8192 / seconds - 200))
     cmd += ["-c:v", "libx264", "-preset", preset, "-crf", str(crf), "-maxrate", f"{rate}k", "-bufsize", f"{2 * rate}k",
             "-pix_fmt", "yuv420p", "-profile:v", "high", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
@@ -418,7 +467,7 @@ def encode(film, out, first, last, half=False, crf=17, audio=None, preset="slow"
     Path(out).parent.mkdir(parents=True, exist_ok=True)
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     for n in range(first, last + 1):
-        img = film.frame(n)
+        img = film.shown(n)
         if half:
             img = cv2.resize(img, (w, h), interpolation=cv2.INTER_AREA)
         proc.stdin.write(np.clip(img * 255 + 0.5, 0, 255).astype(np.uint8).tobytes())
@@ -432,9 +481,9 @@ def encode(film, out, first, last, half=False, crf=17, audio=None, preset="slow"
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=False)
-    ap.add_argument("--range", help="first-last frames, inclusive; default the whole film")
+    ap.add_argument("--range", help="first-last output frames, inclusive; default the whole film")
     ap.add_argument("--half", action="store_true", help="half-size output for quick drafts")
-    ap.add_argument("--still", type=int, help="write just this frame as an image to --out")
+    ap.add_argument("--still", type=int, help="write just this output frame as an image to --out")
     ap.add_argument("--crf", type=int, default=17)
     ap.add_argument("--preset", default="slow")
     ap.add_argument("--no-audio", action="store_true")
@@ -448,11 +497,11 @@ def main():
     if not a.out:
         sys.exit("--out is required")
     if a.still is not None:
-        img = film.frame(a.still)
+        img = film.shown(a.still)
         cv2.imwrite(a.out, np.clip(img * 255 + 0.5, 0, 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 94])
         print(f"wrote {a.out}")
         return
-    first, last = (0, film.tl["total_frames"] - 1)
+    first, last = (0, film.total - 1)
     if a.range:
         first, last = (int(v) for v in a.range.split("-"))
     audio = None if a.no_audio else paths.WORK / "audio" / "soundtrack.wav"

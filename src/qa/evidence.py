@@ -106,19 +106,30 @@ def main():
     di = [out_frame(t["start"] + k) for k in range(0, 60, 6)]
     plan["03_dissolve"] = (di, [secs(f) for f in di], 360, 10, None)
     for name, sid in (("04_fish_mountain", "06_mountain"), ("05_fish_jungle", "07_jungle")):
-        s0 = by_id[sid]["start"] + 70
+        s0 = by_id[sid]["start"] + 30
         fr = [out_frame(s0 + k) for k in range(0, 30, 3)]
         plan[name] = (fr, [secs(f) for f in fr], 360, 10, TANK)
     o = by_id["outro"]
     ou = [min(total - 1, out_frame(o["start"] - 30 + k)) for k in range(0, 150, 15)]
     plan["06_ending"] = (ou, [secs(f) for f in ou], 360, 10, None)
-    ten = [out_frame(timeline.still_frame(s["id"])) for s in scapes]
+    ten = [out_frame(s["start"] + 50) for s in scapes]
     plan["07_all_ten"] = (ten, [s["id"] for s in scapes], 432, 5, None)
-    caps = [c for c in tl["captions"]]
+    caps = timeline.captions_out()
     pick = [caps[0], caps[len(caps) // 2], caps[-2], caps[-1]]
     cf = [out_frame(int(c["start"] + 0.6 * (c["end"] - c["start"]))) for c in pick]
     plan["08_captions_phone_size"] = (cf, [secs(f) for f in cf], 390, 4, None)
-    full = {s: out_frame(timeline.still_frame(s)) for s in ("01_iwagumi", "02_dutch", "03_forest", "04_blackwater", "10_lotus", "05_floating")}
+    full = {s: out_frame(by_id[s]["start"] + 50) for s in ("01_iwagumi", "02_dutch", "03_forest", "04_blackwater", "10_lotus", "05_floating")}
+    close = [x for x in timeline.edit() if x["window"]]
+    if close:
+        c = close[1]
+        fr = [c["o0"] + k for k in range(0, c["n"], max(1, c["n"] // 10))][:10]
+        plan["09_closer_framing"] = (fr, [secs(f) for f in fr], 360, 10, None)
+        c = close[2]
+        fr = [c["o0"] - 4, c["o0"] - 2, c["o0"] - 1, c["o0"], c["o0"] + 1, c["o0"] + 2,
+              c["o0"] + c["n"] - 2, c["o0"] + c["n"] - 1, c["o0"] + c["n"], c["o0"] + c["n"] + 1]
+        plan["10_cuts_in_and_out"] = (fr, [secs(f) for f in fr], 360, 10, None)
+        for x in close[3:9:2]:
+            full["close_" + x["id"].replace("close_", "")] = x["o0"] + x["n"] // 2
 
     wanted = [f for v in plan.values() for f in v[0]] + list(full.values())
     got = grab(a.video, wanted)
@@ -136,19 +147,24 @@ def main():
              "- Streams: " + "; ".join(f"{s['codec_name']} {s.get('width', '')}x{s.get('height', '')} {s.get('r_frame_rate', '')}".strip() for s in info["streams"]),
              f"- Sound: integrated loudness {i_lufs} LUFS, loudness range {lra} LU, true peak {tp} dBFS. Synthesised: room tone, handling and a lamp click in the opening, water pouring in, an underwater bed, a soft pad, bubbles, a swell on each change of scape. No music with a beat, no voice.",
              "", "## What is on screen, in order", "", "| From | To | Length | What |", "|---|---|---|---|"]
-    for s in segs:
-        f0, f1 = out_frame(s["start"]), out_frame(s["end"])
-        what = {"footage": "filmed opening: empty tank, hands fit the light, light switched on",
-                "plate": "held still frame of the lit empty tank",
-                "outro": "last scape held, closing lines"}.get(s["kind"])
-        if s["kind"] == "transition":
-            what = "water rises, first scape appears" if "rise" in s else f"dissolve to {s['to']}"
-        if s["kind"] == "scape":
-            what = f"scape {s['id']}"
-        lines.append(f"| {f0 / fps:.1f} s | {f1 / fps:.1f} s | {(f1 - f0) / fps:.1f} s | {what} |")
+    seg_at = lambda n: next((x for x in segs if x["start"] <= n < x["end"]), segs[-1])  # noqa: E731
+    for x in timeline.edit():
+        a, b = seg_at(x["from"]), seg_at(x["to"] - 1)
+        def name(g):
+            return {"footage": "filmed opening", "plate": "held frame of the lit empty tank", "outro": "last scape, closing lines"}.get(g["kind"]) or                 ("water rises, first scape appears" if "rise" in g else f"change to {g['to']}" if g["kind"] == "transition" else f"scape {g['id']}")
+        parts = []
+        for g in segs:
+            if g["end"] > x["from"] and g["start"] < x["to"] and name(g) not in parts:
+                parts.append(name(g))
+        what = "; then ".join(parts)
+        if x["speed"] != 1:
+            what += f" (played {x['speed']}x)"
+        if x["window"]:
+            what += f" (closer framing, {x['window'][2]:.1f}x)"
+        lines.append(f"| {x['o0'] / fps:.1f} s | {(x['o0'] + x['n']) / fps:.1f} s | {x['n'] / fps:.1f} s | {what} |")
     lines += ["", "## Captions (text as drawn, with the time each is on screen)", ""]
-    for c in tl["captions"]:
-        lines.append(f"- {out_frame(c['start']) / fps:.1f} to {out_frame(c['end']) / fps:.1f} s: {c['text']}")
+    for c in timeline.captions_out():
+        lines.append(f"- {c['start'] / fps:.1f} to {c['end'] / fps:.1f} s: {c['text']}")
     lines += ["", "## Files in this folder", "",
               "- 01_overview.jpg: 24 frames spread evenly over the whole film, labelled with their time",
               "- 02_opening.jpg: 20 frames from the first frame to the first scape",
@@ -157,7 +173,9 @@ def main():
               "- 06_ending.jpg: the last five seconds, every 15th frame",
               "- 07_all_ten.jpg: one frame from each of the ten scapes, in film order",
               "- 08_captions_phone_size.jpg: four caption frames scaled to the width of a phone screen (390 px)",
-              "- still_*.png: six frames at full size (1080x1920)"]
+              "- 09_closer_framing.jpg: one of the closer framings, about every sixth frame (if the film has them)",
+              "- 10_cuts_in_and_out.jpg: the frames either side of a cut into a closer framing and of the cut back out",
+              "- still_*.png: frames at full size (1080x1920); still_close_* are closer framings"]
     (out / "facts.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"wrote {out}")
 

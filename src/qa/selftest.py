@@ -29,8 +29,10 @@ import paths  # noqa: E402
 
 SCRATCH = paths.WORK / "qa_scratch"
 TL = paths.timeline()
-HANDOFF = checks.handoff_frame(TL)          # 499
-TOTAL = TL["total_frames"]
+CUT = checks.film_timeline.Cut(TL)          # the film as shown: output frame -> timeline frame
+HANDOFF_SRC = checks.handoff_frame(TL)      # 499: first timeline frame after the filmed intro
+HANDOFF = CUT.out_frame(HANDOFF_SRC)        # the output frame that shows it
+TOTAL = CUT.total
 SR = 48000
 GRAIN = 2.0           # per-channel noise sigma, 8-bit levels; similar frame-to-frame change to the filmed intro
 XFADE = 45            # frames to ease from the last filmed frame to the clean plate (see build_film)
@@ -64,7 +66,7 @@ class Sources:
         if self._intro is None:
             cap = cv2.VideoCapture(str(paths.PLATE / "intro_sdr.mp4"))
             out = []
-            while len(out) < HANDOFF:
+            while len(out) < HANDOFF_SRC:
                 ok, img = cap.read()
                 if not ok:
                     raise RuntimeError(f"intro_sdr.mp4 ended at frame {len(out)}")
@@ -81,7 +83,7 @@ def held(src, n, from_intro):
     Right after real footage it eases from the last filmed frame to the plate: the lit
     plate alone differs from frame 498 by about 2.2 levels, over twice the intro's own
     frame-to-frame change, so a hard cut to it would (rightly) fail V3."""
-    k = n - HANDOFF
+    k = n - HANDOFF_SRC
     if from_intro and 0 <= k < XFADE:
         s = (k + 1) / (XFADE + 1)
         s = s * s * (3 - 2 * s)
@@ -103,7 +105,7 @@ def draw_captions(img, n, caps, src):
         if not c["start"] <= n < c["end"]:
             continue
         a = min(1.0, (n - c["start"]) / 14.0, (c["end"] - n) / 14.0)      # assemble's 14-frame fade
-        lay = src.caption_layer(c["text"])
+        lay = np.maximum(*src.caption_layer(c, 99))                       # lead and capitals, fully drawn together
         rows = np.nonzero(lay.max(axis=1) > 0)[0]
         y0, y1 = rows[0], rows[-1] + 1
         alpha = (lay[y0:y1] * a * 0.90)[..., None]
@@ -124,16 +126,17 @@ def build_film(out, n_frames, src, intro="real", after_gain=1.0, captions=None, 
     cmd += [str(out)]
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     frozen = None
-    for n in range(n_frames):
+    for n in range(n_frames):                            # n counts output frames; t is the timeline frame shown
         if freeze and freeze[0] < n < freeze[1] and frozen is not None:
             proc.stdin.write(frozen)
             continue
-        if n < HANDOFF and intro:
-            img = src.intro()[n]
+        t = CUT.src_at(n)[1] if n < TOTAL else n
+        if t < HANDOFF_SRC and intro:
+            img = src.intro()[t]
             if intro == "flip":                          # the clip rotated 180 degrees: a wrong rotation
                 img = img[::-1, ::-1]
         else:
-            img = held(src, n, bool(intro))
+            img = held(src, t, bool(intro))
         img = img.copy()
         if n >= HANDOFF and after_gain != 1.0:
             img = np.clip(img.astype(np.float32) * after_gain, 0, 255).astype(np.uint8)
@@ -194,7 +197,7 @@ def build_fixtures(rebuild=False):
     t0 = time.perf_counter()
     build_audio(SCRATCH)
     src = Sources()
-    caps = TL["captions"]
+    caps = CUT.captions()
     a_good = SCRATCH / "audio_good.f32"
     print("building fixtures in", SCRATCH, flush=True)
     build_film(f["good"], TOTAL, src, captions=caps, audio=a_good)

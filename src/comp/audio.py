@@ -28,6 +28,7 @@ from scipy.ndimage import minimum_filter1d
 SRC = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SRC))
 import paths  # noqa: E402
+import timeline as film_timeline  # noqa: E402
 
 # --------------------------------------------------------------------------
 # Constants that may be nudged by ear or to match the footage
@@ -35,13 +36,24 @@ import paths  # noqa: E402
 SR = 48000
 SEED = 20261128
 
-LIGHT_ON_S = 14.0                      # lamp switch, from the footage
-HANDLING = [                           # (time s, kind) while the lamp is fitted
+_FPS = 30
+LIGHT_ON_CLIP_S = 14.0                 # lamp switch, in the clip's own time
+HANDLING_CLIP = [                      # (clip time s, kind) while the lamp is fitted
     (5.4, "tap"),
     (7.0, "tap"),
     (9.2, "tap"),
     (11.3, "clip"),
 ]
+
+
+def shown_at(clip_s):
+    """When a moment of the clip is heard in the film as cut (s). The cut drops still
+    stretches of the opening and plays the light-fitting faster; sounds follow their pictures."""
+    return film_timeline.out_frame(int(round(clip_s * _FPS))) / _FPS
+
+
+LIGHT_ON_S = shown_at(LIGHT_ON_CLIP_S)
+HANDLING = [(shown_at(t), kind) for t, kind in HANDLING_CLIP]
 
 TARGET_LUFS = -16.0
 TP_CEILING_DBTP = -1.5                 # 0.5 dB margin under the -1 dBTP limit
@@ -213,12 +225,13 @@ def rms(x):
 class Plan:
     def __init__(self, tl):
         self.fps = tl["fps"]
-        self.total = tl["total_frames"] / self.fps
+        cut = film_timeline.Cut(tl)                 # times are those of the film as shown
+        self.total = cut.total / self.fps
         self.n = int(round(self.total * SR))
         segs = []
         for s in tl["segments"]:
             d = dict(s)
-            d["t0"], d["t1"] = s["start"] / self.fps, s["end"] / self.fps
+            d["t0"], d["t1"] = cut.out_frame(s["start"]) / self.fps, cut.out_frame(s["end"]) / self.fps
             d["mid"] = 0.5 * (d["t0"] + d["t1"])
             segs.append(d)
         self.segments = segs

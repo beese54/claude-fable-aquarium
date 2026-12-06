@@ -56,7 +56,7 @@ The machine-readable ledger is `progress_tracking.json`. This file is the human 
 ## Phase 7: delivery
 - [x] T7.1 README
 - [x] T7.2 Final video. **Gate 4 (owner)**: v1 approved 2026-12-05 ("The full video is great")
-- [ ] T7.3 Release, lessons, playbook entry, restore sleep setting (after phase 8 and the owner's final OK)
+- [x] T7.3 Release, lessons, playbook entry, sleep setting (2026-12-06, on the owner's "Ok" to the report on the revised film): release v1.0 with the film and the four shorts; lessons are in `tasks/lessons.md`; playbook entry is Pattern BD (Rendered Film Producer) in the owner's playbooks library; the sleep setting needed nothing, because sleep was already off before the project and was never changed; no heartbeat job is left
 
 ## Phase 8: score to 8/10 and the LinkedIn short (asked 2026-12-05)
 - [x] T8.1 Baseline scorecard for the film (two independent judges): 6.5/10
@@ -73,7 +73,7 @@ Phase 8 (2026-12-05). The owner asked for the film to be rated and improved to 8
 
 - **Short: 8.0.** Seven judged rounds. It stalled near 7 until the layout was rebuilt (tight framing on every scape, bold light type on a shade over the picture). Version A (first person) scored 8.0 from both final judges; B (neutral) 8.0 and 7.5.
 - **Film: 7.5, bar not reached.** Baseline 6.5. Four rounds of editing the existing frames (cut list, closer framings from the double-size renders, wipes, captions, clear plate) brought 7.5, confirmed by a blind choice against the first film, and then two flat rounds. What is left needs new renders or the owner's decisions; `review/scorecard.md` lists each with its cost.
-- **Not done:** the helper renders (they would not have changed what the judges faulted); the release, lessons playbook and sleep setting (T7.3), which wait for the owner.
+- **Not done:** the helper renders (they would not have changed what the judges faulted); the release, lessons playbook and sleep setting (T7.3), which waited for the owner and were closed on 2026-12-06.
 - **Known gap, closed 2026-12-06:** two livestock cases in the checks' self-test were stale; the fixtures now spoil a copy of the film's one shoal.
 
 Owner's note (2026-12-06): the film must not cut back from a close-up. Done as an eased pull-back after every closer framing. The first version (ten pull-backs) scored 7.25; the delivered one (six closer looks, holds on the push-ins) 7.5, with both judges calling the movement intentional. `review/scorecard.md`, rounds 5 and 6.

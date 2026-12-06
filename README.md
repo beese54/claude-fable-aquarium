@@ -6,6 +6,8 @@ Built with Claude Fable 5.2 as a demonstration that whatever you can imagine, yo
 
 **The film:** [`output/aquarium_dream.mp4`](output/aquarium_dream.mp4), 1 min 32 s, 1080x1920, with sound. This is the second cut, revised on the owner's note so that every close-up eases back out to the whole tank instead of cutting; the first cut (1 min 55 s, one wide frame throughout) is in the history at commit `f2170cf`.
 
+**Download:** the [v1.0 release](https://github.com/beese54/claude-fable-aquarium/releases/tag/v1.0) has the film and the four shorts as files.
+
 **The short:** a 20-second cut for a social feed, in two wordings and two shapes: [`output/aquarium_dream_short_a.mp4`](output/aquarium_dream_short_a.mp4) (first person, 9:16), [`..._a_4x5.mp4`](output/aquarium_dream_short_a_4x5.mp4) (4:5 for the feed), and the neutral wording as `..._b.mp4` and `..._b_4x5.mp4`.
 
 Both were scored out of 10 by independent judges and reworked round by round against a bar of 8. The short reached it (8.0 for the first-person wording). The film went from 6.5 to 7.5 by editing alone and stopped there; in a blind choice both judges preferred the new cut to the first. [`review/scorecard.md`](review/scorecard.md) has every round, what the judges faulted, what was done, and what the film's last half point would take.

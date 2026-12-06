@@ -350,7 +350,7 @@
       "phase": 8,
       "title": "Baseline scorecard for the film (rubric, two independent judges)",
       "status": "done",
-      "commit": null,
+      "commit": "82201c7",
       "next_action": "Baseline 2026-12-05: coordinator 6.5, judge A 6.5, judge B 6.5; official 6.5. Lowest: pacing 1.0 and finish 1.0. See review/scorecard.md."
     },
     {
@@ -358,7 +358,7 @@
       "phase": 8,
       "title": "LinkedIn short, versions A and B, 9:16 and 4:5, judged to 8",
       "status": "done",
-      "commit": null,
+      "commit": "597396b",
       "next_action": "Delivered 2026-12-05 after seven judged rounds: version A (first person) 8.0 from both final judges, version B (neutral) 8.0 and 7.5. Four files in output/ (9:16 and 4:5 of each), 12/12 short checks pass. See review/scorecard.md. If the film's frames change, re-export with src/comp/short.py."
     },
     {
@@ -366,7 +366,7 @@
       "phase": 8,
       "title": "Film round 1, editing only: tightened opening, phone-readable captions, sound re-timed",
       "status": "done",
-      "commit": null,
+      "commit": "0bca162",
       "next_action": "Four judged rounds of editing, nothing re-rendered: 6.5 (round 1), 7.5 (rounds 2, 3 and 4). Stopped by the rule (two flat rounds). The round-4 cut (88.8 s, 7/7 film checks) is output/aquarium_dream.mp4; in a blind choice both judges preferred the round-2 cut to v1 (commit f2170cf). See review/scorecard.md."
     },
     {
@@ -374,7 +374,7 @@
       "phase": 8,
       "title": "Helper-render test on Iwagumi (fish matte, ripple light) and blind A/B",
       "status": "done",
-      "commit": null,
+      "commit": "0bca162",
       "next_action": "Not run, by decision: once the cut was judged, the believability faults named were the fish's side-on heading and row formation and the copies in the side glass, which a fish matte and ripple light do not change. Recorded in review/scorecard.md with what would."
     },
     {
@@ -382,7 +382,7 @@
       "phase": 8,
       "title": "Helper renders for all scapes and composite treatment",
       "status": "done",
-      "commit": null,
+      "commit": "0bca162",
       "next_action": "Not needed: T8.4 was not run."
     },
     {
@@ -390,7 +390,7 @@
       "phase": 8,
       "title": "Final assembly, checks, judges, blind compare with v1, shorts re-exported, delivery",
       "status": "done",
-      "commit": null,
+      "commit": "0bca162",
       "next_action": "Delivered 2026-12-05: film 7.5/10 (bar 8, not reached; the last half point needs new renders or the owner's decisions, listed in review/scorecard.md), short 8.0/10 (version A). The shorts were not re-exported after the film's last compositor change (softer side panes in closer framings): they are the files the judges scored."
     },
     {
@@ -398,7 +398,7 @@
       "phase": 8,
       "title": "Owner's note on the second cut: no abrupt return from a close-up; ease back out instead",
       "status": "done",
-      "commit": null,
+      "commit": "0729a6e",
       "next_action": "Delivered 2026-12-06: every closer framing eases back out to the whole tank (never a cut back); six closer looks instead of ten, a 1.5 s hold on each push-in; 92.1 s; two fresh judges 7.5 and 7.5 (round 6 in review/scorecard.md). The shorts were not re-exported: they have no cut back from a close-up, and they are the files the judges scored. Waiting for the owner's eye on playback."
     }
   ],

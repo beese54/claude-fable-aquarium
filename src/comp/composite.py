@@ -112,6 +112,7 @@ def dim_spill(img, fill, frame=None):
 PANE_SLAT = (2.4, 6.0)    # px: the slats are finer than the first (vertically) and longer than the second (horizontally)
 PANE_MIX = 1.0            # share of the slat pattern taken out inside the side panes
 PANE_CLOSE_SOFT, PANE_CLOSE_MIX = 2.2, 0.8    # in closer framings: blur (film px before zoom) and its share inside the panes
+PANE_CLOSE_FROM = 0.3                         # that softening eases in over this much zoom above 1.0
 FALLOFF = (1.035, 0.93)   # light at the waterline and at the bed, relative to the render: brighter near the lamp
 
 
@@ -170,9 +171,13 @@ def grade(img, frame, level_mm, window=None):
     out = img - slats * (PANE_MIX * pm)[..., None]
     if window is not None:
         # seen close, what is left of the mirrored copies in the side panes still shows its steps:
-        # there the panes are softened outright, as glass seen at a slant is
-        k = (PANE_CLOSE_MIX * pm)[..., None]
-        out = out * (1 - k) + cv2.GaussianBlur(out, (0, 0), PANE_CLOSE_SOFT * z) * k
+        # there the panes are softened outright, as glass seen at a slant is. It comes in with the
+        # zoom, so a framing at 1.0 is the full frame exactly and a pull-back joins the wide shot unseen
+        near = min(1.0, max(0.0, (z - 1.0) / PANE_CLOSE_FROM))
+        near = near * near * (3 - 2 * near)
+        if near > 0:
+            k = (PANE_CLOSE_MIX * near * pm)[..., None]
+            out = out * (1 - k) + cv2.GaussianBlur(out, (0, 0), PANE_CLOSE_SOFT * z) * k
     return out * ff
 
 

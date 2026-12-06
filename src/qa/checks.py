@@ -444,8 +444,10 @@ def spelling_errors(text):
     return bad
 
 
-def caption_frames(caps, total):
-    """(caption, middle frame, nearest caption-free frame) for each caption; caps carry start and end in output frames."""
+def caption_frames(caps, total, wide=None):
+    """(caption, middle frame, nearest caption-free frame) for each caption; caps carry start and end in output frames.
+    wide(f): whether output frame f shows the whole tank. The caption-free frame is taken from those only, so the
+    band under the tank is compared like with like (in a closer framing or a pull-back the picture fills that band)."""
 
     def covered(f, margin=2):
         return any(c["start"] - margin <= f < c["end"] + margin for c in caps)
@@ -456,7 +458,7 @@ def caption_frames(caps, total):
         ref = None
         for k in range(1, total):
             for f in (c["start"] - k, c["end"] - 1 + k):
-                if 0 <= f < total - END_FADE_FRAMES and not covered(f):
+                if 0 <= f < total - END_FADE_FRAMES and not covered(f) and (wide is None or wide(f)):
                     ref = f
                     break
             if ref is not None:
@@ -479,7 +481,8 @@ def check_captions(ctx):
         path = need_file(ctx.video, "video")
         total = frame_count(ctx, path)
         w, h = video_size(ctx, path)
-        plan = caption_frames(caps, total)
+        cut = ctx.cut()
+        plan = caption_frames(caps, total, wide=lambda f: f < cut.total and cut.window_at(f) is None)
         wanted = sorted({f for _, m, r in plan for f in (m, r) if f is not None and 0 <= f < total})
         if not wanted:
             raise CheckFailed("no caption frames inside the video")

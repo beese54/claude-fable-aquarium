@@ -245,27 +245,32 @@ def swap_23(tl):
     a["id"], b["id"] = "03_forest", "02_dutch"
 
 
-def livestock_fixture(name, modules, fish_axis=1, drop=(), short=()):
-    """Scape modules (id -> source) and school caches for every scape in the timeline."""
+_shoal = None
+
+
+def livestock_fixture(name, modules, flat=False, drop=(), short=False):
+    """Scape modules (id -> source) and a shoal for the whole film, written where the check looks for it.
+    The shoal is the film's real one, or a spoiled copy: flat = no fish ever changes its distance
+    from the camera; short = the run stops 200 frames before the film does."""
+    global _shoal
+    from sim import school
+    if _shoal is None:
+        _shoal = school.film(paths.CACHE)
     root = SCRATCH / "livestock" / name
     (root / "scapes").mkdir(parents=True, exist_ok=True)
     (root / "cache").mkdir(parents=True, exist_ok=True)
     for p in list((root / "scapes").glob("*.py")) + list((root / "cache").glob("*.npz")):
         p.unlink()
     for sid in checks.SCAPES:
-        if sid in drop:
-            continue
-        (root / "scapes" / f"{sid}.py").write_text(modules.get(sid, ""), encoding="utf-8")
-        s = _seg(TL, sid)
-        f0, f1 = s["start"] - 30, s["end"] + 30
-        if sid in short:
-            f1 = s["end"] - 60
-        t = np.arange(f1 - f0)[:, None]
-        n = 10
-        pos = np.zeros((f1 - f0, n, 3), np.float32) + np.array([150, 150, 150], np.float32)
-        # each fish swims +-40 mm along one axis: along Y it changes depth by ~80 mm, along X barely at all
-        pos[:, :, fish_axis] += 40 * np.sin(2 * np.pi * t / 200 + np.arange(n)[None, :])
-        np.savez(root / "cache" / f"school_{sid}_000000000000.npz", pos=pos, frame_start=np.array(f0))
+        if sid not in drop:
+            (root / "scapes" / f"{sid}.py").write_text(modules.get(sid, ""), encoding="utf-8")
+    data = {k: np.array(v) for k, v in _shoal.items()}
+    if flat:
+        data["pos"][:, :, 1] = data["pos"][:1, :, 1]
+    if short:
+        for k in ("pos", "fwd"):
+            data[k] = data[k][:-200]
+    np.savez(school.film_path(root / "cache"), **data)
     return root
 
 
@@ -377,9 +382,9 @@ def cases(f):
         ("parallax", "05 missing from timeline", False, dict(timeline_path=tv("four", lambda t:
             t["segments"].remove(_seg(t, "05_floating"))))),
         ("livestock", "fish swim in depth, shrimp x2, snail", True, ls(livestock_fixture("good", good_mods))),
-        ("livestock", "fish swim sideways only", False, ls(livestock_fixture("sideways", good_mods, fish_axis=0))),
+        ("livestock", "no fish changes depth", False, ls(livestock_fixture("flat", good_mods, flat=True))),
         ("livestock", "05 module not written yet", False, ls(livestock_fixture("nomod", good_mods, drop=("05_floating",)))),
-        ("livestock", "cache ends before scape", False, ls(livestock_fixture("short", good_mods, short=("02_dutch",)))),
+        ("livestock", "shoal's run ends before the film", False, ls(livestock_fixture("short", good_mods, short=True))),
         ("livestock", "shrimp in one module only", False, ls(livestock_fixture("oneshrimp", one_shrimp))),
         ("livestock", "no snail", False, ls(livestock_fixture("nosnail", no_snail))),
         ("ledger", "all done with hashes", True, dict(ledger_path=ledger_fixture("good", lambda t: None))),

@@ -124,17 +124,35 @@ def main():
     cf = [out_frame(int(c["start"] + 0.6 * (c["end"] - c["start"]))) for c in pick]
     plan["08_captions_phone_size"] = (cf, [secs(f) for f in cf], 390, 4, None)
     full = {s: out_frame(by_id[s]["start"] + 50) for s in ("01_iwagumi", "02_dutch", "03_forest", "04_blackwater", "10_lotus", "05_floating")}
-    close = [x for x in timeline.edit() if x["window"]]
-    if close:
-        c = close[1]
-        fr = [c["o0"] + k for k in range(0, c["n"], max(1, c["n"] // 10))][:10]
-        plan["09_closer_framing"] = (fr, [secs(f) for f in fr], 360, 10, None)
-        c = close[2]
-        fr = [c["o0"] - 4, c["o0"] - 2, c["o0"] - 1, c["o0"], c["o0"] + 1, c["o0"] + 2,
-              c["o0"] + c["n"] - 2, c["o0"] + c["n"] - 1, c["o0"] + c["n"], c["o0"] + c["n"] + 1]
-        plan["10_cuts_in_and_out"] = (fr, [secs(f) for f in fr], 360, 10, None)
-        for x in close[3:9:2]:
-            full["close_" + x["id"].replace("close_", "")] = x["o0"] + x["n"] // 2
+    shots = timeline.edit()
+    zooms = lambda x: (x["window"][2], (x["window_to"] or x["window"])[2])  # noqa: E731
+
+    def excursion(i):
+        """Frames from shot i (which leaves the whole tank) to the end of the pull-back that returns to it."""
+        k = i
+        while k + 1 < len(shots) and shots[k]["window"] and zooms(shots[k])[1] > 1.0:
+            k += 1
+        last = shots[k] if shots[k]["window"] else shots[k - 1]
+        return last["o0"] + last["n"]
+
+    cuts_in = [i for i, x in enumerate(shots) if x["window"] and zooms(x)[0] > 1.0 and not shots[i - 1]["window"]]
+    pushes = [i for i, x in enumerate(shots) if x["window"] and zooms(x)[0] == 1.0]
+    pulls = {x["o0"]: x for x in shots if x["window"] and zooms(x)[1] == 1.0}
+    if pushes:
+        c = shots[pushes[0]]                                                 # a slow push-in, its hold, and the pull-back
+        n = excursion(pushes[0]) - c["o0"] + 6
+        fr = [c["o0"] - 3 + round(k * (n - 1) / 13) for k in range(14)]
+        plan["09_push_in_and_pull_back"] = (fr, [secs(f) for f in fr], 300, 14, None)
+    if len(cuts_in) > 1:
+        c = shots[cuts_in[1]]                                                # a cut into a closer framing, then the way back out
+        back = pulls.get(c["o0"] + c["n"])
+        fr = [c["o0"] - 2, c["o0"] - 1, c["o0"], c["o0"] + 1]
+        if back:
+            fr += [back["o0"] - 6 + round(k * (back["n"] + 9) / 9) for k in range(10)]
+        plan["10_cut_in_and_way_back"] = (fr, [secs(f) for f in fr], 300, 14, None)
+    for i in (cuts_in[2:] + pushes[1:])[:4]:
+        x = shots[i + 1] if zooms(shots[i])[0] == 1.0 else shots[i]          # after a push-in, its hold
+        full["close_" + x["id"].replace("close_", "")] = x["o0"] + x["n"] // 2
 
     wanted = [f for v in plan.values() for f in v[0]] + list(full.values())
     got = grab(a.video, wanted)
@@ -165,7 +183,11 @@ def main():
         if x["speed"] != 1:
             what += f" (played {x['speed']}x)"
         if x["window"]:
-            what += f" (closer framing, {x['window'][2]:.1f}x)"
+            z0, z1 = x["window"][2], (x["window_to"] or x["window"])[2]
+            what += (f" (the camera eases in from the whole tank to {z1:.2g}x)" if z0 == 1.0 else
+                     f" (the camera eases back out from {z0:.2g}x to the whole tank)" if z1 == 1.0 else
+                     f" (closer framing, {z0:.2g}x, held after the push-in)" if x["window_to"] is None else
+                     f" (closer framing, {z0:.2g}x, entered by a cut, drifting)")
         lines.append(f"| {x['o0'] / fps:.1f} s | {(x['o0'] + x['n']) / fps:.1f} s | {x['n'] / fps:.1f} s | {what} |")
     lines += ["", "## Captions (text as drawn, with the time each is on screen)", ""]
     for c in timeline.captions_out():
@@ -180,8 +202,8 @@ def main():
               "- 06b_last_second.jpg: the last 37 frames, every 4th (how the film goes out)",
               "- 07_all_ten.jpg: one frame from each of the ten scapes, in film order",
               "- 08_captions_phone_size.jpg: four caption frames scaled to the width of a phone screen (390 px)",
-              "- 09_closer_framing.jpg: one of the closer framings, about every sixth frame (if the film has them)",
-              "- 10_cuts_in_and_out.jpg: the frames either side of a cut into a closer framing and of the cut back out",
+              "- 09_push_in_and_pull_back.jpg: a slow push-in, the hold at its closest, and the pull-back, 14 frames evenly spaced",
+              "- 10_cut_in_and_way_back.jpg: the two frames either side of a cut into a closer framing, then the way back out to the whole tank, evenly spaced",
               "- still_*.png: frames at full size (1080x1920); still_close_* are closer framings"]
     (out / "facts.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"wrote {out}")

@@ -353,8 +353,8 @@ def simulate(plan, frame_start, frame_end, n=COUNT, seed=SEED,
     return out
 
 
-def film(cache_dir=None):
-    """The film's shoal, cached on disk under a hash of everything it depends on."""
+def _film_run(cache_dir=None):
+    """(cache file, plan, first frame, end frame) of the film's shoal. The file is named by a hash of everything the run depends on."""
     import timeline
     plan = film_plan()
     first = min(p["first"] for p in plan)
@@ -363,7 +363,17 @@ def film(cache_dir=None):
     if cache_dir is None:
         import paths
         cache_dir = paths.CACHE
-    path = Path(cache_dir) / f"school_film_{hashlib.sha1(sig.encode()).hexdigest()[:12]}.npz"
+    return Path(cache_dir) / f"school_film_{hashlib.sha1(sig.encode()).hexdigest()[:12]}.npz", plan, first, last
+
+
+def film_path(cache_dir=None):
+    """Where the film's shoal is (or would be) cached under cache_dir."""
+    return _film_run(cache_dir)[0]
+
+
+def film(cache_dir=None):
+    """The film's shoal, cached on disk under a hash of everything it depends on."""
+    path, plan, first, last = _film_run(cache_dir)
     if path.is_file():
         return dict(np.load(path))
     data = simulate(plan, first, last)

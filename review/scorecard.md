@@ -97,9 +97,9 @@ What changed from round 2: the 10.7 s uncut stretch broken by a closer framing o
 
 **Official score: 7.5, level with round 2.** Four judges in a row have now given every criterion 1.5. The hand-over into the water, faulted in every earlier round, was called clean by one of them once they could see its frames.
 
-## Film, round 4, the delivered cut (2026-12-05)
+## Film, round 4, the cut delivered on 2026-12-05
 
-Two changes from round 3, both to its last two parts: the closing line held 4.1 s (the credit 2.2 s, then the fade), and Cove's second closer framing replaced by a slow push-in. 88.8 s. All seven checks pass. This is the file now at `output/aquarium_dream.mp4`.
+Two changes from round 3, both to its last two parts: the closing line held 4.1 s (the credit 2.2 s, then the fade), and Cove's second closer framing replaced by a slow push-in. 88.8 s. All seven checks pass. This was the file at `output/aquarium_dream.mp4` until the owner's note of 2026-12-06 (rounds 5 and 6 below); it is in the history at commit `0bca162`.
 
 | Criterion | Coordinator | Judge A | Judge B | Worst fault named |
 |---|---|---|---|---|
@@ -110,16 +110,48 @@ Two changes from round 3, both to its last two parts: the closing line held 4.1 
 | Finish | 1.5 | 1.5 | 1.5 | Captions legible and well set; the set itself (scuffed card base, olive-grey room) in every frame; captions sit where a feed's buttons go |
 | **Total** | **7.5** | **7.5** | **7.5** | |
 
-**Official score: 7.5. The loop stops here: two rounds in a row with no gain.**
+**Official score: 7.5. The scoring loop stopped here: two rounds in a row with no gain.** Rounds 5 and 6 were not run to chase the score; they answer a note from the owner.
+
+## Film, round 5: the owner's note on the cuts back to wide (2026-12-06)
+
+The owner watched the round-4 cut and wrote: "I don't like how the video zooms in and then abruptly goes back to the original image, it will be better if there is a zooming out transition." Every closer framing and every push-in in that cut ended on a hard cut back to the whole tank, ten times. Six judges had read frame strips of those cuts and none had named it: a strip of frames does not show how a cut feels in motion. This is the first thing in the film judged by someone watching it play.
+
+What changed: after every closer framing the camera eases back out to the whole tank over 1.3 to 1.5 s with time running on (the fish swim through the move); nothing returns by a cut. A framing at zoom 1.0 is now the full frame exactly, so the pull-back's last frame and the wide shot's first are the same picture (measured difference 0.0 at four frames); the two things done only to closer framings (softer side panes, no bubble curtain) now come in with the zoom instead of switching. Captions wait until a pull-back is nearly out, because over a closer framing they sit on the picture. 90.1 s. All nine picture and sound checks pass.
+
+| Criterion | Coordinator | Judge A | Judge B | Worst fault named |
+|---|---|---|---|---|
+| Opening and pacing | 1.5 | 1.0 | 1.5 | Ten scapes on one recipe: whole tank and caption, closer, a 1.3 s ease-out, change |
+| Believability | 1.5 | 1.5 | 1.5 | Fish flat and evenly lit in the closer framings; the same ripple pattern under the surface in every scape |
+| Design and variety | 1.5 | 1.5 | 1.5 | Mountain and Cove alike, Riverbed thin, upper half of several tanks empty |
+| Motion and continuity | 1.5 | 1.5 | 1.5 | The four push-ins reverse the instant they arrive, with no hold |
+| Finish | 1.5 | 1.5 | 1.5 | Olive-grey room and stained base; credit at full strength for about 1.3 s |
+| **Total** | **7.5** | **7.0** | **7.5** | |
+
+**Official score: 7.25, down a quarter point.** Neither judge faulted a pull-back. Both said the same thing of the whole: ten excursions in 72 s, each returned by an identical ease-out, is a camera that never rests ("a formula, not intent"); about half of the film was in a closer framing or moving, and no wide rest lasted more than 4.4 s. The owner's fix was right and I had applied it to a cut with too many moves in it.
+
+## Film, round 6, the delivered cut (2026-12-06)
+
+What changed from round 5: six closer looks instead of ten, at most one for any scape, 7 to 16 s apart (a cut-in on Iwagumi; a push-in on the Dutch garden; three changes of scape seen close, Mountain to Forest, Riverbed to Jungle, Blackwater to Lotus; a push-in on Cove); each push-in held 1.5 s at its closest before the camera eases back; wide stretches of about 10 s between them, each with a change of scape inside it; the film ends on a still wide frame, with the credit held about 3.4 s before the fade. 92.1 s. All nine picture and sound checks pass. This is the file now at `output/aquarium_dream.mp4`.
+
+| Criterion | Coordinator | Judge A | Judge B | Worst fault named |
+|---|---|---|---|---|
+| Opening and pacing | 1.5 | 1.5 | 1.5 | Opening strong; from 33 to 75 s the same cycle three times (about 10 s wide, a 4 s close shot, a 1.3 s pull-back) |
+| Believability | 1.5 | 1.5 | 1.5 | Fish read as pasted: crisp, bright, side-on, in ladders, untinted in the amber water |
+| Design and variety | 1.5 | 1.5 | 1.5 | Riverbed and Cove sparse, Cove repeats Mountain; Dutch and Forest plants look plastic |
+| Motion and continuity | 1.5 | 1.5 | 1.5 | One judge: the 1.5x cut-ins on the same axis read as a jump, and closer framings slice the lamp at the frame edge. The other: the shoal holds a rigid column. Both called the pull-backs and the wipe clean |
+| Finish | 1.5 | 1.5 | 1.5 | The stained card base and the cable in every frame; one judge found the captions' second line marginal at phone width, the other found the captions legible and well timed |
+| **Total** | **7.5** | **7.5** | **7.5** | |
+
+**Official score: 7.5, level with round 4, now with the owner's change in it.** On camera movement both judges wrote "intentional", against "too much" from both judges of round 5. What they would still adjust: the first 33 s is busier than the rest (three excursions with rests of about 4 s); the middle is regular; the last 12 s is still, and the Floating Islands never get a closer look (there is no room for one without shortening the closing line or the credit).
 
 ### Where the film stands
 
-| | Baseline (v1) | Round 1 | Round 2 | Round 3 | Round 4 (delivered) |
-|---|---|---|---|---|---|
-| Judges | 6.5, 6.5 | 6.5, 6.5 | 7.5, 7.5 | 7.5, 7.5 | 7.5, 7.5 |
-| Length | 115.0 s | 89.2 s | 87.6 s | 89.2 s | 88.8 s |
+| | Baseline (v1) | Round 1 | Round 2 | Round 3 | Round 4 | Round 5 | Round 6 (delivered) |
+|---|---|---|---|---|---|---|---|
+| Judges | 6.5, 6.5 | 6.5, 6.5 | 7.5, 7.5 | 7.5, 7.5 | 7.5, 7.5 | 7.0, 7.5 | 7.5, 7.5 |
+| Length | 115.0 s | 89.2 s | 87.6 s | 89.2 s | 88.8 s | 90.1 s | 92.1 s |
 
-The bar was 8. Editing took the film from 6.5 to 7.5 and no further; six judges in a row have given every criterion 1.5 out of 2. In a blind choice between the first film and the round-2 cut, both judges chose the new one and called it clear. Rounds 3 and 4 changed that cut only in the ways listed above.
+The bar was 8. Editing took the film from 6.5 to 7.5 and no further; in rounds 2, 3, 4 and 6 every judge gave every criterion 1.5 out of 2. In a blind choice between the first film and the round-2 cut, both judges chose the new one and called it clear. Rounds 3 and 4 changed that cut only in the ways listed above. Rounds 5 and 6 answer the owner's note that the film must not cut back from a close-up: the way back is now always an eased pull-back. The delivered cut has not been compared blind with the round-4 cut; the owner asked for the change.
 
 ### What the last half point would take
 

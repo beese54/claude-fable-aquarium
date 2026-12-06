@@ -46,3 +46,12 @@ Rules learned on this project. Newest first.
 ## Keep frame numbers fixed and cut on top of them (2026-12-05)
 - What happened: tightening the opening and shortening the holds could have meant renumbering 3,260 rendered frames, the shoal and the camera move. Instead the timeline kept its numbers and an edit list says which runs are shown, at what speed and in what framing. Nothing was re-rendered; closer framings come straight from the double-size renders.
 - Rule: separate what happens (the timeline) from what is shown (the cut). Render with margin (size and length) and the edit stays free.
+
+## The way back from a close-up is a move, not a cut (2026-12-06)
+- What happened: the owner watched the second cut and said the film "zooms in and then abruptly goes back to the original image", and asked for a zooming-out transition. Every closer framing and every slow push-in ended on a hard cut back to the wide frame, ten times. Six judges had read frame strips of those cuts and none named it; a strip does not show how a cut feels in motion.
+- Rule: after any closer framing, ease the camera back out to the wide frame with time running on; never cut back. A cut may take the film into a close-up (and may skip time there), not out of one.
+- Rule: a framing at zoom 1.0 must be the full frame exactly (test the difference is zero), so a move can start or end on the wide shot without a jump. Anything applied only to close framings has to fade in with the zoom.
+- Rule: captions wait until a pull-back is nearly out; over the close framing they sit on the picture and cannot be read.
+- Rule: judges who read frames cannot judge how a cut feels. Say so, and treat the owner's eye on playback as the only test of motion.
+- What happened next: I put a pull-back after all ten closer framings and two fresh judges marked the film down (7.5 to 7.25): ten identical moves in 72 s read as a camera that never rests. Six moves, a hold at the top of each push-in and 10 s wide rests brought it back to 7.5 with the judges calling the movement intentional.
+- Rule: when a fix makes every move longer, cut the number of moves. Count the seconds the camera is at rest before rendering.

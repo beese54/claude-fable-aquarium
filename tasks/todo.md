@@ -65,6 +65,7 @@ The machine-readable ledger is `progress_tracking.json`. This file is the human 
 - [x] T8.4 Helper-render test: not run, by decision (it would not change the faults the judges named)
 - [x] T8.5 Helper renders for all scapes: not needed
 - [x] T8.6 Final assembly, checks, judges, blind compare with v1 (new cut preferred by both), delivery
+- [x] F11 Owner's note on the second cut (2026-12-06): no abrupt return from a close-up. Every closer framing now eases back out to the whole tank; six closer looks instead of ten; judged 7.5 and 7.5 (round 6)
 
 ## Review
 
@@ -73,4 +74,6 @@ Phase 8 (2026-12-05). The owner asked for the film to be rated and improved to 8
 - **Short: 8.0.** Seven judged rounds. It stalled near 7 until the layout was rebuilt (tight framing on every scape, bold light type on a shade over the picture). Version A (first person) scored 8.0 from both final judges; B (neutral) 8.0 and 7.5.
 - **Film: 7.5, bar not reached.** Baseline 6.5. Four rounds of editing the existing frames (cut list, closer framings from the double-size renders, wipes, captions, clear plate) brought 7.5, confirmed by a blind choice against the first film, and then two flat rounds. What is left needs new renders or the owner's decisions; `review/scorecard.md` lists each with its cost.
 - **Not done:** the helper renders (they would not have changed what the judges faulted); the release, lessons playbook and sleep setting (T7.3), which wait for the owner.
-- **Known gap:** two livestock cases in the checks' self-test are stale (see the ledger notes).
+- **Known gap, closed 2026-12-06:** two livestock cases in the checks' self-test were stale; the fixtures now spoil a copy of the film's one shoal.
+
+Owner's note (2026-12-06): the film must not cut back from a close-up. Done as an eased pull-back after every closer framing. The first version (ten pull-backs) scored 7.25; the delivered one (six closer looks, holds on the push-ins) 7.5, with both judges calling the movement intentional. `review/scorecard.md`, rounds 5 and 6.

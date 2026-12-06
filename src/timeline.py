@@ -124,8 +124,9 @@ def lamp_pulse(frame):
 # stay that way. The film that is shown is a cut of those frames: config/timeline.json
 # "edit" lists runs of timeline frames in the order they are shown, optionally
 # faster (a whole-number speed) or through a closer framing. A cut from a wide
-# run to a closer framing may skip time; from the closer framing back to the wide
-# run time is continuous, so the fish never jump inside one framing.
+# run to a closer framing may skip time. The way back is never a cut: the camera
+# eases out to the whole tank (a shot whose framing ends at zoom 1.0, which is the
+# full frame) and time is continuous through it, so the fish never jump.
 
 class Cut:
     """The film as shown, for one timeline (a dict as read from timeline.json)."""
@@ -158,7 +159,9 @@ class Cut:
         if not s["window"]:
             return None
         u = (j - s["o0"]) / max(1, s["n"] - 1)
-        if s.get("ease"):                          # a push-in: starts and settles gently
+        if s.get("ease") == "out":                 # a drift that comes to rest, so the pull-back after it starts from stillness
+            u = 1 - (1 - u) ** 2
+        elif s.get("ease"):                        # a push-in or a pull-back: starts and settles gently
             u = _smooth(u)
         w0, w1 = s["window"], s["window_to"] or s["window"]
         return tuple(a + (b - a) * u for a, b in zip(w0, w1))

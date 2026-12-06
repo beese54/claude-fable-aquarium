@@ -1,7 +1,7 @@
 ﻿{
   "project": "Aquarium Dream",
   "how_to_resume": "Read PROMPT.md, then this file. Find the first task whose status is not done, read its next_action, do it, verify, set status and commit hash, commit and push. Gates marked owner need the owner's reply before the tasks listed in blocks may start; everything else continues.",
-  "updated": "2026-12-05",
+  "updated": "2026-12-06",
   "gates": {
     "G1_look_test": {
       "status": "superseded by the owner's feedback on the design stills (2026-11-28)",
@@ -42,7 +42,7 @@
       ]
     },
     "G5_phase8": {
-      "status": "open: the owner has not yet seen the new cut or the shorts. Their choices for the film's last half point are in review/scorecard.md.",
+      "status": "open: the owner saw the second cut on 2026-12-06 and asked for zoom-out transitions instead of cuts back from the close-ups (done, T8.7). Waiting for their reaction to the revised film and to the shorts. Their choices for the film's last half point are in review/scorecard.md.",
       "blocks": [
         "T7.3"
       ]
@@ -392,6 +392,14 @@
       "status": "done",
       "commit": null,
       "next_action": "Delivered 2026-12-05: film 7.5/10 (bar 8, not reached; the last half point needs new renders or the owner's decisions, listed in review/scorecard.md), short 8.0/10 (version A). The shorts were not re-exported after the film's last compositor change (softer side panes in closer framings): they are the files the judges scored."
+    },
+    {
+      "id": "T8.7",
+      "phase": 8,
+      "title": "Owner's note on the second cut: no abrupt return from a close-up; ease back out instead",
+      "status": "done",
+      "commit": null,
+      "next_action": "Delivered 2026-12-06: every closer framing eases back out to the whole tank (never a cut back); six closer looks instead of ten, a 1.5 s hold on each push-in; 92.1 s; two fresh judges 7.5 and 7.5 (round 6 in review/scorecard.md). The shorts were not re-exported: they have no cut back from a close-up, and they are the files the judges scored. Waiting for the owner's eye on playback."
     }
   ],
   "render_jobs": [
@@ -419,6 +427,7 @@
     "Never send two render commands in the same message: they interleave under the render lock and each call can outlast its timeout. One render command at a time, in sequence.",
     "Heartbeat: session cron job, every 2 hours during the final render (it only checks the render; job 7151c29a as of 2026-11-28), every 30 minutes while other work can move. Session-only; recreate it if the session restarts (CronList shows the current id).",
     "Phase 8 (2026-12-05): the owner's bar is 8/10, not perfection. Score = the lower of the coordinator's score and the average of two fresh judges; stop at 8.0 or after two rounds that gain under 0.5. Owner decisions the same day: the filmed opening may be tightened in the full film; helper renders in Blender may run unattended (one job at a time, restart after a guard stop only with no Blender running and 4 GB free); both hook wordings of the short are made. The earlier note naming heartbeat job 7151c29a is out of date: that job was deleted on 2026-12-05.",
-    "Phase 8 outcome (2026-12-05): short 8.0 (A) after seven rounds; film 7.5 after four rounds of editing, plateau. Known gap in the checks' self-test, older than phase 8: its livestock cases 'fish swim sideways only' and 'cache ends before scape' no longer fail, because the livestock check now reads the one film-wide shoal cache and the fixtures still write one cache per scape. The livestock check itself passes on the real data; the self-test fixtures need rewriting for the single cache."
+    "Phase 8 outcome (2026-12-05): short 8.0 (A) after seven rounds; film 7.5 after four rounds of editing, plateau. Known gap in the checks' self-test, older than phase 8: its livestock cases 'fish swim sideways only' and 'cache ends before scape' no longer fail, because the livestock check now reads the one film-wide shoal cache and the fixtures still write one cache per scape. The livestock check itself passes on the real data; the self-test fixtures need rewriting for the single cache.",
+    "2026-12-06: the owner's note on the film (no abrupt cut back from a zoom) is the first judgement of the film in motion; six judges reading frame strips had not named it. Rule now in the definition of done (R8) and in src/timeline.py: a cut may go into a closer framing, the way back is always an eased pull-back. The self-test gap noted on 2026-12-05 is closed: the livestock fixtures spoil a copy of the film's one shoal, and all 13 checks pass on good input and fail on bad (run with --rebuild after any change to the cut, because the synthetic films follow it). The low-memory guard stopped background assembly jobs twice on 2026-12-06 (once with two jobs, once with one); the film was assembled in foreground pieces of 210 frames (about 4.5 minutes each), which the guard does not stop."
   ]
 }

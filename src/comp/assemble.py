@@ -142,6 +142,7 @@ def plate_frame(n, grain=True, hold_start=None):
 # --- transitions ----------------------------------------------------------------
 
 VEIL = 0.20               # how far the water whitens at the middle of a transition
+BUBBLES_GONE = 1.3        # zoom by which the curtain of bubbles has faded out of a closer framing
 
 def _smooth(a, b, x):
     t = min(1.0, max(0.0, (x - a) / (b - a)))
@@ -243,9 +244,11 @@ def transition_frame(a_img, b_img, p, k, bubbles, n=None, style="rise", seed=0, 
     yy = np.linspace(0, 1, H, dtype=np.float32)[:, None, None]
     white = np.array([1.0, 0.985, 0.96], np.float32) * (1.0 - 0.25 * yy)
     img = img * (1 - m * veil * VEIL) + white * (m * veil * VEIL)
-    if window is None:
-        # the curtain of bubbles belongs to the whole tank; seen close, enlarged, it reads as snow
-        img = img + (bubbles.layer(k, veil * 0.26)[..., None] * m)
+    # the curtain of bubbles belongs to the whole tank; seen close, enlarged, it reads as snow,
+    # so it thins out as the framing closes in and is gone by BUBBLES_GONE
+    wide = 1.0 if window is None else 1.0 - _smooth(1.0, BUBBLES_GONE, window[2])
+    if wide > 0:
+        img = img + (zoom(bubbles.layer(k, veil * 0.26 * wide))[..., None] * m)
     # the lamp swells with it
     img = img + zoom(lamp_glow())[..., None] * (0.10 * veil) * np.array([1.0, 0.97, 0.93], np.float32)
     return np.clip(img, 0, 1)

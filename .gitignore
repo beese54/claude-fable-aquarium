@@ -8,4 +8,6 @@
 *.exr
 __pycache__/
 *.pyc
-.claude/
+# Claude Code's local settings stay out; the project's own skill is kept
+.claude/*
+!.claude/skills/

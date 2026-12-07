@@ -67,6 +67,14 @@ The machine-readable ledger is `progress_tracking.json`. This file is the human 
 - [x] T8.6 Final assembly, checks, judges, blind compare with v1 (new cut preferred by both), delivery
 - [x] F11 Owner's note on the second cut (2026-12-06): no abrupt return from a close-up. Every closer framing now eases back out to the whole tank; six closer looks instead of ten; judged 7.5 and 7.5 (round 6)
 
+## Phase 9: skills from this project (asked 2026-12-07)
+- [ ] T9.1 Skill `score-video-to-bar` (general): evidence pack for any video, rubric, fresh judges, scorecard
+- [ ] T9.2 Skill `cut-on-fixed-frames` (general): edit list over fixed frame numbers, with a validate command
+- [ ] T9.3 Skill `unattended-render` (general): preflight, resumable frame runner, rules for a stopped job
+- [ ] T9.4 Skill `cg-into-footage` (general): camera solve from an object of known size, plate, colour, grain
+- [ ] T9.5 Skill `aquarium-dream` (this repo only): how to pick the project up, with a helper that assembles the film in pieces
+- [ ] T9.6 README section, skills linked into the user's skills folder, playbook pointers, ledger hashes
+
 ## Review
 
 Phase 8 (2026-12-05). The owner asked for the film to be rated and improved to 8/10, and for a 10 to 20 second short for LinkedIn.

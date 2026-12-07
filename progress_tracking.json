@@ -1,7 +1,7 @@
 ﻿{
   "project": "Aquarium Dream",
   "how_to_resume": "Read PROMPT.md, then this file. Find the first task whose status is not done, read its next_action, do it, verify, set status and commit hash, commit and push. Gates marked owner need the owner's reply before the tasks listed in blocks may start; everything else continues.",
-  "updated": "2026-12-06",
+  "updated": "2026-12-07",
   "gates": {
     "G1_look_test": {
       "status": "superseded by the owner's feedback on the design stills (2026-11-28)",
@@ -394,6 +394,54 @@
       "status": "done",
       "commit": "0729a6e",
       "next_action": "Delivered 2026-12-06: every closer framing eases back out to the whole tank (never a cut back); six closer looks instead of ten, a 1.5 s hold on each push-in; 92.1 s; two fresh judges 7.5 and 7.5 (round 6 in review/scorecard.md). The shorts were not re-exported: they have no cut back from a close-up, and they are the files the judges scored. Waiting for the owner's eye on playback."
+    },
+    {
+      "id": "T9.1",
+      "phase": 9,
+      "title": "Skill score-video-to-bar (evidence pack for any video, rubric, judges, scorecard)",
+      "status": "todo",
+      "commit": null,
+      "next_action": "Write skills/score-video-to-bar: SKILL.md, scripts/evidence_pack.py lifted from src/qa/evidence.py, templates. Test on output/aquarium_dream.mp4 and one short, then a cold-read test with a fresh agent."
+    },
+    {
+      "id": "T9.2",
+      "phase": 9,
+      "title": "Skill cut-on-fixed-frames (edit list over fixed frame numbers, validate command)",
+      "status": "todo",
+      "commit": null,
+      "next_action": "Write skills/cut-on-fixed-frames: SKILL.md, scripts/cutlist.py lifted from src/timeline.py. validate must pass on config/timeline.json and flag the ten cuts back in the timeline of commit 0bca162. Cold-read test."
+    },
+    {
+      "id": "T9.3",
+      "phase": 9,
+      "title": "Skill unattended-render (preflight, resumable frame runner, stop rules)",
+      "status": "todo",
+      "commit": null,
+      "next_action": "Write skills/unattended-render: SKILL.md, scripts/preflight.ps1, scripts/run_frames.py. Test preflight on this laptop and the runner on a dummy job killed halfway and resumed. Cold-read test."
+    },
+    {
+      "id": "T9.4",
+      "phase": 9,
+      "title": "Skill cg-into-footage (camera solve from a known object, plate, colour, grain)",
+      "status": "todo",
+      "commit": null,
+      "next_action": "Write skills/cg-into-footage: SKILL.md, scripts/solve_camera.py made general, method reference. The solver must reproduce config/camera.json from config/camera_picks.json. Cold-read test."
+    },
+    {
+      "id": "T9.5",
+      "phase": 9,
+      "title": "Project skill aquarium-dream (.claude/skills) with the piecewise assembly helper",
+      "status": "todo",
+      "commit": null,
+      "next_action": "Write .claude/skills/aquarium-dream/SKILL.md and src/comp/assemble_pieces.py (pieces, join, sound). Test the helper on a 60-frame range. Cold-read test."
+    },
+    {
+      "id": "T9.6",
+      "phase": 9,
+      "title": "README Skills section, junctions into the user's skills folder, playbook pointers, ledger hashes",
+      "status": "todo",
+      "commit": null,
+      "next_action": "After T9.1 to T9.5: README section, junction each general skill into ~/.claude/skills, pointer rows and a changelog entry in the playbooks library, fill hashes, push."
     }
   ],
   "render_jobs": [

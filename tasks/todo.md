@@ -68,7 +68,7 @@ The machine-readable ledger is `progress_tracking.json`. This file is the human 
 - [x] F11 Owner's note on the second cut (2026-12-06): no abrupt return from a close-up. Every closer framing now eases back out to the whole tank; six closer looks instead of ten; judged 7.5 and 7.5 (round 6)
 
 ## Phase 9: skills from this project (asked 2026-12-07)
-- [ ] T9.1 Skill `score-video-to-bar` (general): evidence pack for any video, rubric, fresh judges, scorecard
+- [x] T9.1 Skill `score-video-to-bar` (general): evidence pack for any video, rubric, fresh judges, scorecard. Script run on the film (finds its six hard cuts) and on a short. Cold-read test: a fresh agent was asked to rate short B for LinkedIn with a bar of 8; it followed the skill with no failed command, started two judges and reported 7.25. Fixed from its feedback: one rule for the official score, a rate-only path, two passes for the pack, sheets small enough to be read at full size, a `--safe-area` outline, scorer need not be the maker, softer wording on still stretches
 - [ ] T9.2 Skill `cut-on-fixed-frames` (general): edit list over fixed frame numbers, with a validate command
 - [ ] T9.3 Skill `unattended-render` (general): preflight, resumable frame runner, rules for a stopped job
 - [ ] T9.4 Skill `cg-into-footage` (general): camera solve from an object of known size, plate, colour, grain

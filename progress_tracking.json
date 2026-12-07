@@ -447,9 +447,9 @@
       "id": "T10.1",
       "phase": 10,
       "title": "MIT licence for the code and the skills (LICENSE, README note on what it covers)",
-      "status": "todo",
-      "commit": null,
-      "next_action": "Add LICENSE (MIT, holder beese54) and say in the README what it covers and what it does not."
+      "status": "done",
+      "commit": "dbec1f2",
+      "next_action": "DONE 2026-12-08: LICENSE (MIT, holder beese54). The README says it covers the code, the skills and the documents, and that the film, the shorts, the filmed clip and the review stills stay the owner's, all rights reserved. Third-party assets keep their own licences."
     },
     {
       "id": "T10.2",

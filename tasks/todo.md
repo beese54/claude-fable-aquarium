@@ -77,7 +77,7 @@ The machine-readable ledger is `progress_tracking.json`. This file is the human 
 
 ## Phase 10: the rest of the skills work (asked 2026-12-08: "Continue with what's not done")
 The three items the phase 9 report listed as not done. Method as approved for phase 9: scripts lifted from the project's code, run on real files, then one fresh agent per skill with only the skill folder. One Blender render at a time, drafts only.
-- [ ] T10.1 MIT licence for the code and the skills (`LICENSE`), with a README note on what it covers
+- [x] T10.1 MIT licence for the code and the skills (`LICENSE`), with a README note on what it covers
 - [ ] T10.2 Skill `blender-procedural-scenes` (general)
 - [ ] T10.3 Skill `synth-ambient-sound` (general)
 - [ ] T10.4 Skill `one-sim-many-scenes` (general)

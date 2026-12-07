@@ -1,0 +1,16 @@
+{
+ "fps": 30,
+ "total_frames": 600,
+ "shots": [
+  {"id": "desk",     "first": 0,   "last": 119},
+  {"id": "fill",     "first": 120, "last": 179},
+  {"id": "shallows", "first": 180, "last": 359},
+  {"id": "dive",     "first": 360, "last": 404},
+  {"id": "deep",     "first": 405, "last": 599}
+ ],
+ "moments": [
+  {"frame": 45,  "id": "tap"},
+  {"frame": 75,  "id": "tap"},
+  {"frame": 108, "id": "switch"}
+ ]
+}

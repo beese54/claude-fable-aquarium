@@ -455,9 +455,9 @@
       "id": "T10.2",
       "phase": 10,
       "title": "Skill blender-procedural-scenes (general): scenes built from Python in headless Blender",
-      "status": "todo",
-      "commit": null,
-      "next_action": "Lift bl_common.py, build.py and scatter.py into a self-contained kit with an example scene; test with draft renders; cold-read test."
+      "status": "done",
+      "commit": "edbea44",
+      "next_action": "DONE 2026-12-08: skills/blender-procedural-scenes (SKILL.md, references/traps.md, scripts: build.py, bl_kit.py, scatter.py, develop.py, scene_literal.py, example_scene.py). Scripts tested with real draft and preview renders. Cold-read test: a fresh agent made a desert still in three variations on one sheet with 100% crops of its pick in about 7 minutes; 16 points of feedback folded in (relative output paths, sun and sky helpers, an in-frame test, crop and sheet options, variants in one script). The test left one stray file outside the scratch folder, C:\\out\\_garden.exr (130 KB), which a safety check stopped the agent from removing; reported to the owner."
     },
     {
       "id": "T10.3",

@@ -43,6 +43,7 @@ Each of these is the same filmed tank. Below the waterline everything is rendere
 | `review/` | Stills and clips posted for feedback along the way; `scorecard.md` and `scores.md` hold the judging |
 | `output/` | The finished film and the short |
 | `assets/` | Asset manifest and the caption font |
+| `skills/`, `.claude/skills/` | Reusable skills for Claude built from this project (see Skills below) |
 
 Heavy intermediates (downloaded scans, frame sequences) are kept outside the repo in the work directory named in `config/paths.json`.
 
@@ -78,7 +79,23 @@ python src/qa/short_checks.py
 
 `--quality super` renders at twice the film's size (2160x3840) and the compositor averages it down, which is where the fine detail in plants, sand and fish comes from. The same margin is what lets the cut frame a scape up to twice as close without enlarging anything. The film's 3,260 rendered frames took about 84 hours on a laptop RTX 4060 (65 to 130 seconds a frame, depending on the scape).
 
-Sequence renders skip frames that already exist, so they can be stopped and resumed; this render was interrupted seven times and lost no frames. Every Blender render takes a machine-wide lock, so renders started side by side queue instead of overlapping. `assemble.py --range first-last` writes one section of the film, so a change to captions or transitions only needs the affected sections re-assembled and joined with ffmpeg's concat.
+Sequence renders skip frames that already exist, so they can be stopped and resumed; this render was interrupted seven times and lost no frames. Every Blender render takes a machine-wide lock, so renders started side by side queue instead of overlapping. `src/comp/assemble_pieces.py` assembles the film in pieces of a few minutes each, keeps them, and after a change makes again only the pieces that differ; underneath, `assemble.py --range first-last` writes one section of the film, so a change to captions or transitions only needs the affected sections re-assembled and joined with ffmpeg's concat.
+
+## Skills
+
+Five skills for Claude Code came out of this project, so that the next piece of work like it does not start from nothing. A skill is a folder with a `SKILL.md` (when to use it and how to do the job) and the scripts it runs; Claude loads it only when a task matches.
+
+| Skill | What it is for | What it bundles |
+|---|---|---|
+| [`score-video-to-bar`](skills/score-video-to-bar/) | Rate any finished video out of 10 and improve it to a bar: evidence cut from the file, two fresh judges, the lower score, a stop rule | `evidence_pack.py` (frame strips, hard cuts, phone-width frames, stills, loudness, for any video), rubrics, a judge's brief, a scorecard template |
+| [`cut-on-fixed-frames`](skills/cut-on-fixed-frames/) | Re-edit a rendered film without re-rendering: an edit list over fixed frame numbers, with speed changes, closer framings, eased camera moves and captions anchored to shots | `cutlist.py` (maps output frames to source frames; `validate` reports a cut back from a close-up, a move that lands on the wrong moment, a caption over a close-up, a camera that never rests; `diff` compares two cuts) |
+| [`unattended-render`](skills/unattended-render/) | Run a job of hours or days on a laptop without losing it | `preflight.ps1` (power, sleep, lid, pending restart, updates, memory, GPU, disk; changes nothing), `run_frames.py` (one file per frame, resumable, locked, with an estimate and a status report) |
+| [`cg-into-footage`](skills/cg-into-footage/) | Put a rendered 3D scene into real phone footage so it sits in the room | `solve_camera.py` (camera from an object of known size), `pick_helper.py` (reading pixel positions off a frame), `display_transform.py` (one tone curve for footage and render), a step-by-step method |
+| [`aquarium-dream`](.claude/skills/aquarium-dream/) | Picking this project up again: changing the cut, assembling the film in pieces, the checks, the shorts, the release | A runbook; it uses `src/comp/assemble_pieces.py` |
+
+The first four are general and self-contained: copy a folder into `~/.claude/skills/` (or link it there) and it is available in every project. The last one lives in `.claude/skills/`, so it loads only when Claude Code is working in this repository.
+
+Each script was run on this project's real files, and each skill was then given to a fresh agent with a realistic request and nothing else. What each test was, and what was fixed from it, is recorded in `tasks/todo.md` (phase 9). Two results worth knowing: given only `cg-into-footage` and one frame of the empty tank, the agent read its own measurements off the picture and placed the camera within 2.4 mm of this project's solution; given only `cut-on-fixed-frames`, the earlier cut and the owner's complaint about it, the agent arrived at the same six closer looks as the delivered film.
 
 ## How real is it
 

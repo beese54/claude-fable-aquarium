@@ -399,41 +399,41 @@
       "id": "T9.1",
       "phase": 9,
       "title": "Skill score-video-to-bar (evidence pack for any video, rubric, judges, scorecard)",
-      "status": "todo",
-      "commit": null,
-      "next_action": "Write skills/score-video-to-bar: SKILL.md, scripts/evidence_pack.py lifted from src/qa/evidence.py, templates. Test on output/aquarium_dream.mp4 and one short, then a cold-read test with a fresh agent."
+      "status": "done",
+      "commit": "a150328",
+      "next_action": "DONE 2026-12-07: skills/score-video-to-bar (SKILL.md, scripts/evidence_pack.py, references for rubrics, judge brief and scorecard). The script was run on the film and on a short. Cold-read test by a fresh agent (rate short B for a feed, bar 8): no failed command, two judges started, 7.25 reported; its feedback folded in. Details in tasks/todo.md."
     },
     {
       "id": "T9.2",
       "phase": 9,
       "title": "Skill cut-on-fixed-frames (edit list over fixed frame numbers, validate command)",
-      "status": "todo",
-      "commit": null,
-      "next_action": "Write skills/cut-on-fixed-frames: SKILL.md, scripts/cutlist.py lifted from src/timeline.py. validate must pass on config/timeline.json and flag the ten cuts back in the timeline of commit 0bca162. Cold-read test."
+      "status": "done",
+      "commit": "d167617",
+      "next_action": "DONE 2026-12-07: skills/cut-on-fixed-frames (SKILL.md, scripts/cutlist.py with show, validate, diff, map, pieces, selftest). validate passes config/timeline.json with 0 errors and 0 warnings and reports the ten cuts back in the round-4 cut of commit 0bca162. Cold-read test: a fresh agent fixed that cut from the owner's note and arrived at six closer looks; its feedback folded in."
     },
     {
       "id": "T9.3",
       "phase": 9,
       "title": "Skill unattended-render (preflight, resumable frame runner, stop rules)",
-      "status": "todo",
-      "commit": null,
-      "next_action": "Write skills/unattended-render: SKILL.md, scripts/preflight.ps1, scripts/run_frames.py. Test preflight on this laptop and the runner on a dummy job killed halfway and resumed. Cold-read test."
+      "status": "done",
+      "commit": "7a73a3c",
+      "next_action": "DONE 2026-12-07: skills/unattended-render (SKILL.md, scripts/preflight.ps1, scripts/run_frames.py). The pre-check found that closing this laptop's lid on mains power puts it to sleep (the setting is hidden from the normal power query); nothing was changed. The runner was tested through estimate, kill, status, resume and a refused second job. Cold-read test: a fresh agent ran a 90-frame stand-in job through every step; its feedback folded in."
     },
     {
       "id": "T9.4",
       "phase": 9,
       "title": "Skill cg-into-footage (camera solve from a known object, plate, colour, grain)",
-      "status": "todo",
-      "commit": null,
-      "next_action": "Write skills/cg-into-footage: SKILL.md, scripts/solve_camera.py made general, method reference. The solver must reproduce config/camera.json from config/camera_picks.json. Cold-read test."
+      "status": "done",
+      "commit": "9701977",
+      "next_action": "DONE 2026-12-07: skills/cg-into-footage (SKILL.md, references/method.md, scripts/solve_camera.py, pick_helper.py, display_transform.py). The solver reproduces config/camera.json from config/camera_picks.json with no numeric difference. Cold-read test: a fresh agent with only the skill and the clean frame read its own picks and solved the camera to 0.94 px, within 2.4 mm of the project's solution; its feedback folded in."
     },
     {
       "id": "T9.5",
       "phase": 9,
       "title": "Project skill aquarium-dream (.claude/skills) with the piecewise assembly helper",
-      "status": "todo",
-      "commit": null,
-      "next_action": "Write .claude/skills/aquarium-dream/SKILL.md and src/comp/assemble_pieces.py (pieces, join, sound). Test the helper on a 60-frame range. Cold-read test."
+      "status": "done",
+      "commit": "dc2c566",
+      "next_action": "DONE 2026-12-07: .claude/skills/aquarium-dream/SKILL.md (the project's runbook) and src/comp/assemble_pieces.py (status, piece, join, preview; pieces keyed to what each shows, so only changed pieces are re-made). Helper tested on a 60-frame range. Cold-read test: a fresh agent carried out an owner's request to hold one caption longer as far as a still, listed the rest and restored the timeline; its feedback folded in."
     },
     {
       "id": "T9.6",
@@ -471,6 +471,7 @@
     "Phase 8 (2026-12-05): the owner's bar is 8/10, not perfection. Score = the lower of the coordinator's score and the average of two fresh judges; stop at 8.0 or after two rounds that gain under 0.5. Owner decisions the same day: the filmed opening may be tightened in the full film; helper renders in Blender may run unattended (one job at a time, restart after a guard stop only with no Blender running and 4 GB free); both hook wordings of the short are made. The earlier note naming heartbeat job 7151c29a is out of date: that job was deleted on 2026-12-05.",
     "Phase 8 outcome (2026-12-05): short 8.0 (A) after seven rounds; film 7.5 after four rounds of editing, plateau. Known gap in the checks' self-test, older than phase 8: its livestock cases 'fish swim sideways only' and 'cache ends before scape' no longer fail, because the livestock check now reads the one film-wide shoal cache and the fixtures still write one cache per scape. The livestock check itself passes on the real data; the self-test fixtures need rewriting for the single cache.",
     "2026-12-06: the owner's note on the film (no abrupt cut back from a zoom) is the first judgement of the film in motion; six judges reading frame strips had not named it. Rule now in the definition of done (R8) and in src/timeline.py: a cut may go into a closer framing, the way back is always an eased pull-back. The self-test gap noted on 2026-12-05 is closed: the livestock fixtures spoil a copy of the film's one shoal, and all 13 checks pass on good input and fail on bad (run with --rebuild after any change to the cut, because the synthetic films follow it). The low-memory guard stopped background assembly jobs twice on 2026-12-06 (once with two jobs, once with one); the film was assembled in foreground pieces of 210 frames (about 4.5 minutes each), which the guard does not stop.",
-    "2026-12-06: project closed out (T7.3). If the owner wants the film's last half point, start from 'What the last half point would take' in review/scorecard.md; any new cut needs the release's files replaced (gh release upload v1.0 --clobber) or a new tag."
+    "2026-12-06: project closed out (T7.3). If the owner wants the film's last half point, start from 'What the last half point would take' in review/scorecard.md; any new cut needs the release's files replaced (gh release upload v1.0 --clobber) or a new tag.",
+    "2026-12-07, phase 9: five skills built from the project (four general ones in skills/, linked into the owner's skills folder; the project's own in .claude/skills/). Start any new work here with the aquarium-dream skill. Two facts found on the way: closing this laptop's lid on mains power puts it to sleep (the lid setting is hidden from the normal power query, which is why the first note above says only that sleep was disabled; that is the idle timer); and no pieces of the delivered film are kept in <work>/pieces, so the first re-assembly after v1.0 makes all 14 pieces (about 63 minutes) and later ones only what changed. Measured durations: sound 37 s, eleven film checks 27 s, self-test with rebuild 193 s, one 210-frame piece about 4.5 minutes."
   ]
 }

@@ -55,3 +55,10 @@ Rules learned on this project. Newest first.
 - Rule: judges who read frames cannot judge how a cut feels. Say so, and treat the owner's eye on playback as the only test of motion.
 - What happened next: I put a pull-back after all ten closer framings and two fresh judges marked the film down (7.5 to 7.25): ten identical moves in 72 s read as a camera that never rests. Six moves, a hold at the top of each push-in and 10 s wide rests brought it back to 7.5 with the judges calling the movement intentional.
 - Rule: when a fix makes every move longer, cut the number of moves. Count the seconds the camera is at rest before rendering.
+
+## A skill is not finished until someone who was not there has followed it (2026-12-07)
+- What happened: five skills were written from this project. Each had its scripts tested on real files first, and each read complete to me. Then a fresh agent was given only the skill folder and a realistic request. All five could be followed to the end, and each agent came back with ten to twenty places where it had to guess: two different rules for one score, a timing estimate nearly four times too high, example numbers that were the real answers, a step that assumed the reader had made the video, a setting the script read wrongly (the lid action is hidden from the normal power query, so the first version reported none).
+- Rule: test a skill, a runbook or any instructions with a reader who has none of the history, on a real task, and ask for every place it made them guess. What I know and they do not is invisible to me.
+- Rule: test the bundled scripts on real files before that, so the cold reader's time goes on the instructions and not on bugs.
+- Rule: a status or timing command that ran correctly exits 0. A non-zero exit reads as a failure to whoever is driving it.
+- Rule: examples in instructions use made-up values, never the real answer to the worked case.

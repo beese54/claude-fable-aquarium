@@ -75,6 +75,15 @@ The machine-readable ledger is `progress_tracking.json`. This file is the human 
 - [x] T9.5 Skill `aquarium-dream` (this repo only, in `.claude/skills/`): how to pick the project up, with `src/comp/assemble_pieces.py`, which assembles the film in pieces. The helper was run on a 60-frame range (two pieces, joined; the same frame from two separate runs is identical, and the pieces match the delivered film to within encoding). Cold-read test: a fresh agent was asked, as the owner, to hold one caption half a second longer; it edited, validated, compared and made a still, then listed the remaining commands and put the timeline back. Fixed from its feedback: pieces are now keyed to what each one shows, so a one-caption change re-makes 1 piece of 14 instead of all of them; `status` exits 0; real durations (sound 37 s, eleven checks 27 s, self-test 193 s); the order of checks, commits and push; how much judging a small change needs; what the lid does; the owner's request comes before `how_to_resume`
 - [x] T9.6 README section "Skills"; the four general skills linked into the owner's skills folder (all five now appear in a session's skill list); pointer rows under Pattern BD and a changelog entry in the owner's playbooks library; ledger hashes; the lesson from the cold-read tests in `tasks/lessons.md`
 
+## Phase 10: the rest of the skills work (asked 2026-12-08: "Continue with what's not done")
+The three items the phase 9 report listed as not done. Method as approved for phase 9: scripts lifted from the project's code, run on real files, then one fresh agent per skill with only the skill folder. One Blender render at a time, drafts only.
+- [ ] T10.1 MIT licence for the code and the skills (`LICENSE`), with a README note on what it covers
+- [ ] T10.2 Skill `blender-procedural-scenes` (general)
+- [ ] T10.3 Skill `synth-ambient-sound` (general)
+- [ ] T10.4 Skill `one-sim-many-scenes` (general)
+- [ ] T10.5 With-and-without benchmark of all eight skills (skill-creator method): one realistic case per skill, the same request run with the skill and without it, graded against written assertions; workspaces kept outside the repo, the cases and the result table committed
+- [ ] T10.6 README, junctions for the three new skills, playbook pointers, ledger hashes
+
 ## Review
 
 Phase 8 (2026-12-05). The owner asked for the film to be rated and improved to 8/10, and for a 10 to 20 second short for LinkedIn.

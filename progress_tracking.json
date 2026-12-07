@@ -1,7 +1,7 @@
 ﻿{
   "project": "Aquarium Dream",
   "how_to_resume": "Read PROMPT.md, then this file. Find the first task whose status is not done, read its next_action, do it, verify, set status and commit hash, commit and push. Gates marked owner need the owner's reply before the tasks listed in blocks may start; everything else continues.",
-  "updated": "2026-12-07",
+  "updated": "2026-12-08",
   "gates": {
     "G1_look_test": {
       "status": "superseded by the owner's feedback on the design stills (2026-11-28)",
@@ -442,6 +442,54 @@
       "status": "done",
       "commit": "24c8520",
       "next_action": "DONE 2026-12-07: README section \"Skills\"; junctions for the four general skills in the owner's skills folder; pointer rows under Pattern BD and a changelog entry in the owner's playbooks library; lesson recorded; all phase 9 hashes filled."
+    },
+    {
+      "id": "T10.1",
+      "phase": 10,
+      "title": "MIT licence for the code and the skills (LICENSE, README note on what it covers)",
+      "status": "todo",
+      "commit": null,
+      "next_action": "Add LICENSE (MIT, holder beese54) and say in the README what it covers and what it does not."
+    },
+    {
+      "id": "T10.2",
+      "phase": 10,
+      "title": "Skill blender-procedural-scenes (general): scenes built from Python in headless Blender",
+      "status": "todo",
+      "commit": null,
+      "next_action": "Lift bl_common.py, build.py and scatter.py into a self-contained kit with an example scene; test with draft renders; cold-read test."
+    },
+    {
+      "id": "T10.3",
+      "phase": 10,
+      "title": "Skill synth-ambient-sound (general): a soundtrack made in code to a loudness target",
+      "status": "todo",
+      "commit": null,
+      "next_action": "Lift the building blocks and mastering of src/comp/audio.py into a cue-sheet driven tool; test length, loudness and true peak; cold-read test."
+    },
+    {
+      "id": "T10.4",
+      "phase": 10,
+      "title": "Skill one-sim-many-scenes (general): one simulation shared by every scene, versioned cache, motion checks",
+      "status": "todo",
+      "commit": null,
+      "next_action": "Lift the cache, the hand-over between scenes and the motion checks of src/sim/school.py; test on the film's shoal; cold-read test."
+    },
+    {
+      "id": "T10.5",
+      "phase": 10,
+      "title": "With-and-without benchmark of all eight skills (skill-creator method), findings folded in",
+      "status": "todo",
+      "commit": null,
+      "next_action": "One realistic case per skill, run with the skill and without it, graded against written assertions; fix what the comparison shows."
+    },
+    {
+      "id": "T10.6",
+      "phase": 10,
+      "title": "README, junctions for the three new skills, playbook pointers, ledger hashes",
+      "status": "todo",
+      "commit": null,
+      "next_action": "Close phase 10."
     }
   ],
   "render_jobs": [

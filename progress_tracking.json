@@ -471,9 +471,9 @@
       "id": "T10.4",
       "phase": 10,
       "title": "Skill one-sim-many-scenes (general): one simulation shared by every scene, versioned cache, motion checks",
-      "status": "todo",
-      "commit": null,
-      "next_action": "Lift the cache, the hand-over between scenes and the motion checks of src/sim/school.py; test on the film's shoal; cold-read test."
+      "status": "done",
+      "commit": "a1eb608",
+      "next_action": "DONE 2026-12-08: skills/one-sim-many-scenes (SKILL.md, scripts: shared_sim.py, example_shoal.py, blender_side.py, plan_example.json). example_shoal.py given the film's plan reproduces the film's shoal exactly (largest difference 0). The checks pass the film's run (with one item to look at: a fish skimming 9 mm inside the main stone's cover in scene 1, which measured 0.9% against the real stone) and the self-test fails six spoiled runs. Cold-read test: a fresh agent set up one shoal for a four-scene film and found the checks had passed a fish inside an obstacle for 24 frames at a dissolve; the checks now report the longest stay with the mover and frames named, and the skill says how to draw each scene's room and where to look when a mover is caught at a change."
     },
     {
       "id": "T10.5",

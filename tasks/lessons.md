@@ -2,6 +2,21 @@
 
 Rules learned on this project. Newest first.
 
+## Test a skill against no skill, and take what the other side finds (2026-12-08)
+- What happened: each of the eight skills was run on one realistic request with and without the skill. Five of the eight no-skill runs passed every statement. On the project's own runbook the no-skill run did better than the runbook: it re-assembled only the 210 frames a caption touches and spliced them into a copy of the film (257 s), where the runbook's route left an hour of assembly.
+- Rule: benchmark a skill against no skill before trusting it, the project's own runbook included. When the run without it finds a better way, put that way in the skill (`assemble_pieces.py patch`).
+- Rule: a skill earns its place by what it adds that the model does not do unaided (a script that saves the time of writing one, independent judges, a loudness target, a guard against stale data), not by restating what it does anyway.
+- Rule: when a result contradicts a statement written before the test, check the statement first. One of mine was wrong twice; say so in the write-up.
+
+## An average hides one long fault (2026-12-08)
+- What happened: the shared simulation's check passed a run with 0.6% of samples inside obstacles (limit 3%). All of it was one fish inside one rock for 24 frames in a row, exactly at a dissolve. A fresh agent found it by writing its own analysis.
+- Rule: beside any share or mean of a fault, report the longest unbroken run of it and name who, where and when.
+- Rule: a fault measured against a rough cover (a hand-drawn obstacle) is something to look at in the real scene, not a verdict. Say which it is.
+
+## Give another program absolute paths (2026-12-08)
+- What happened: Blender was given the relative output path `out/garden.exr` and wrote to `C:\out\`, at the root of the drive, then the script could not find its file. It was the first command in the new skill.
+- Rule: make every path absolute before handing it to another program, and test a skill's first command from a folder other than the one it was written in.
+
 ## Owner feedback on the rough cut (2026-11-28)
 - What happened: in the rough cut some fish moved backward or sideways. The shoal model moved each fish as a point pushed by forces and then pointed the body roughly along its travel, with the heading clamped toward side-on for the camera's sake, so body and motion could disagree. The owner also found the captions' type unsuited to the theme, and the picture not sharp enough (the rough cut was half size, low samples, heavily compressed, and I had not shown what full quality looks like).
 - Rule: animals move the way their bodies allow. A fish goes where it points: it turns its body to change course and never slides backward or sideways. Check it with a number (motion along the heading is never negative), not by eye alone.

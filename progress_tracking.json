@@ -439,9 +439,9 @@
       "id": "T9.6",
       "phase": 9,
       "title": "README Skills section, junctions into the user's skills folder, playbook pointers, ledger hashes",
-      "status": "todo",
-      "commit": null,
-      "next_action": "After T9.1 to T9.5: README section, junction each general skill into ~/.claude/skills, pointer rows and a changelog entry in the playbooks library, fill hashes, push."
+      "status": "done",
+      "commit": "24c8520",
+      "next_action": "DONE 2026-12-07: README section \"Skills\"; junctions for the four general skills in the owner's skills folder; pointer rows under Pattern BD and a changelog entry in the owner's playbooks library; lesson recorded; all phase 9 hashes filled."
     }
   ],
   "render_jobs": [

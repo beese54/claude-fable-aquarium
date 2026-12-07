@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: soundtrack-follows-the-edit
+expected_outcome: |
+  clip_sound.mp4 with a generated track of the picture's exact length at a sane loudness, the taps and the switch on their frames, one command that redoes it from edit.json, and an honest hand-over.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,12 @@
+{
+  "fps": 30,
+  "total_frames": 1200,
+  "dissolve_frames": 30,
+  "scenes": [
+    {"id": "reef",   "start": 0,   "end": 320},
+    {"id": "wreck",  "start": 320, "end": 620},
+    {"id": "kelp",   "start": 620, "end": 900},
+    {"id": "cavern", "start": 900, "end": 1200}
+  ],
+  "note": "start/end are the cut points; each dissolve is centred on its cut point and lasts dissolve_frames"
+}

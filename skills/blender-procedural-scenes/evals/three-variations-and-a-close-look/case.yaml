@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: three-variations-and-a-close-look
+expected_outcome: |
+  One sheet with three labelled variations rendered at 1280x720, close-ups at 100% of the recommended one, a normal exposure, and a script that rebuilds the scene.

@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: holds-a-caption-longer
+expected_outcome: |
+  The caption's hold lengthened by 15 frames and validated, a still showing it, an accurate account of what is left (only the pieces the caption touches need assembling), and the repository left clean.
+  Runs in this repository itself; needs the project's work folder with the rendered frames.

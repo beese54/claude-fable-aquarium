@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: fixes-cuts-back-from-close-ups
+expected_outcome: |
+  timeline_fixed.json in the same format, in which every closer framing is left by an eased move back to the whole frame, using only frames that exist, at about the original 88.8 s.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: overnight-job-survives-a-stop
+expected_outcome: |
+  All 90 frames made through one deliberate stop, with a time estimate given first, the machine checked without changing it, and a record a later session could resume from.
+context:
+  scaffold_script: place-files.sh

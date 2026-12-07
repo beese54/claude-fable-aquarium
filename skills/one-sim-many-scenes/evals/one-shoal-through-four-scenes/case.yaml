@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: one-shoal-through-four-scenes
+expected_outcome: |
+  shoal.npz with one continuous motion of twelve fish over all 1200 frames that goes the way the fish point and keeps out of each scene's obstacles, made from the scene scripts' own SWIM literals, with what each scene must do.
+context:
+  scaffold_script: place-files.sh

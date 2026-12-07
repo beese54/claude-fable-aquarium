@@ -1,0 +1,16 @@
+{
+  "fps": 30,
+  "total_frames": 600,
+  "shots": [
+    {"id": "desk",        "first": 0,   "last": 119, "what": "a quiet room, a small glass tank on a desk"},
+    {"id": "fill",        "first": 120, "last": 179, "what": "water pours in and the tank fills"},
+    {"id": "shallows",    "first": 180, "last": 359, "what": "under water, bright and shallow, small bubbles"},
+    {"id": "dive",        "first": 360, "last": 404, "what": "transition: the camera sinks"},
+    {"id": "deep",        "first": 405, "last": 599, "what": "under water, darker and deeper, slow big bubbles"}
+  ],
+  "moments": [
+    {"frame": 45,  "what": "a finger taps the glass"},
+    {"frame": 75,  "what": "a finger taps the glass again"},
+    {"frame": 108, "what": "the lamp switch is pressed and the light comes on"}
+  ]
+}

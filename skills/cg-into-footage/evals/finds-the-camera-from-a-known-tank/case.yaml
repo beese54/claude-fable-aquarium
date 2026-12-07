@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: finds-the-camera-from-a-known-tank
+expected_outcome: |
+  camera.json with the camera near (152, -555, 143) mm and a focal length near 1679 px, a reprojection error in pixels, and an overlay picture.
+context:
+  scaffold_script: place-files.sh

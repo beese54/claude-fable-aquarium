@@ -71,19 +71,29 @@ A caption is `{"text", "at": [shot id, frames into that shot], "for": frames}`, 
    ```
    If `diff` lists source frames the new cut needs: frames 0 to 567 exist (the footage, then the held frame of the lit empty tank), and each scape's rendered range is printed by `python src/comp/assemble.py --needs` for the delivered cut. A frame outside those cannot be assembled.
    `validate` does not look at how a caption sits against the next camera move: leave about half a second of clear picture between a caption's end and the start of a push-in or a cut, or tell the owner you did not.
-3. Regenerate the sound (37 s): `python src/comp/audio.py --no-report`. It follows the cut's timing, not the captions, but `join` refuses a soundtrack older than `config/timeline.json`, so run it after any edit.
+3. Regenerate the sound (37 s): `python src/comp/audio.py --no-report`. It follows the cut's timing, not the captions, but `join` refuses a soundtrack older than `config/timeline.json`, so run it after any edit that will be assembled in pieces. A `patch` that changes only captions or framings keeps the film's own sound and does not need it.
 4. Look at single frames around each change before assembling (about a second each):
    ```bash
    python skills/cut-on-fixed-frames/scripts/cutlist.py map config/timeline.json --src <source frame>    # or --out <output frame>
    python src/comp/assemble.py --still <output frame> --out <work>/qa_scratch/<name>.jpg
    ```
-5. Assemble in pieces, one command at a time, in the foreground:
+5. Assemble, one command at a time, in the foreground. Which way depends on whether the film's length changes.
+
+   **The length stays the same** (a caption retimed or reworded, a framing changed): patch the delivered film. This is the quick way and needs no pieces.
+   ```bash
+   python src/comp/assemble_pieces.py patch --out <work>/qa_scratch/film_new.mp4
+   ```
+   It compares `config/timeline.json` with the committed one, assembles only the stretch the change touches (between the film's nearest keyframes: about 4.5 minutes for one caption) and splices it into a copy of the delivered film. Nothing else is re-encoded, the film's own sound is kept, and it proves that every frame outside the stretch decodes identically. It needs `output/aquarium_dream.mp4` and `config/timeline.json` at `HEAD` to belong together, which they do while the repository is clean apart from your edit. Measured on one caption held 15 frames longer: 4 min 36 s, 11 film checks passing.
+
+   **The length changes** (shots added, dropped, retimed): assemble in pieces.
    ```bash
    python src/comp/assemble_pieces.py status       # which pieces are missing, and about how long they will take
    python src/comp/assemble_pieces.py piece        # the next missing piece, about 4.5 minutes; repeat until none are missing
    python src/comp/assemble_pieces.py join --out <work>/qa_scratch/film_new.mp4
    ```
-   A piece is keyed to exactly what it shows, so after a change only the pieces that differ are missing: one caption retimed is one piece. The first assembly after v1.0 makes all 14 (about 63 minutes), because the delivered film was assembled before this tool kept its pieces. Tell the owner the time before starting anything over ten minutes.
+   A piece is keyed to exactly what it shows, so pieces already made for the same frames are reused. The first full assembly makes all 14 (about 63 minutes). Tell the owner the time before starting anything over ten minutes.
+
+   A piece or a patch takes about four and a half minutes. If the tool running your commands moves a command to the background after three minutes, let it finish there and wait for it; do not start anything else meanwhile. `--frames 105` halves the length of a piece.
 6. Check the new file (27 s), then the checks themselves (about 3 minutes, a heavy job; needed when shots changed, not for a caption's length):
    ```bash
    python src/qa/checks.py container intro_ssim seam frames timeline captions audio parallax livestock manifest footage --video <work>/qa_scratch/film_new.mp4

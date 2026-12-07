@@ -103,6 +103,8 @@ Not yet indistinguishable from footage. Independent reviewers, told only what is
 
 ## Credits and licences
 
+- The code, the skills and the documents in this repository are under the MIT licence (`LICENSE`): use, change and share them freely, keeping the notice.
+- The licence does not cover the film, the shorts, the filmed clip in `footage/` or the stills in `review/`. Those remain the owner's, all rights reserved; ask before reusing them.
 - Scanned stones, wood, plants and textures: [Poly Haven](https://polyhaven.com) and [ambientCG](https://ambientcg.com), all CC0. Each asset is listed in `assets/MANIFEST.md`.
 - Caption typefaces: Cormorant Garamond (the italic lead) and Jost (the small capitals), both under the SIL Open Font License (`assets/fonts/OFL.txt`, `assets/fonts/OFL-Jost.txt`).
 - Rendered with [Blender](https://www.blender.org) Cycles.

@@ -463,9 +463,9 @@
       "id": "T10.3",
       "phase": 10,
       "title": "Skill synth-ambient-sound (general): a soundtrack made in code to a loudness target",
-      "status": "todo",
-      "commit": null,
-      "next_action": "Lift the building blocks and mastering of src/comp/audio.py into a cue-sheet driven tool; test length, loudness and true peak; cold-read test."
+      "status": "done",
+      "commit": "6cff041",
+      "next_action": "DONE 2026-12-08: skills/synth-ambient-sound (SKILL.md, scripts: ambient.py, make_sound.py, example_edit.json). ambient.py rebuilt the film's 92.067 s soundtrack from a cue sheet at the exact length, -16.00 LUFS and -1.50 dBTP, with every struck sound on its cue and each scene within about 2 dB of the original. Cold-read test: a fresh agent gave a silent 20 s clip a track from its edit list, put it on the video and left a one-command redo; 20 points of feedback folded in (make_sound.py as the redo pattern, what \"end\" means, transitions as gaps, bubble counts per section, measuring the finished video, tighter mux check). Nobody has listened to any of it: the checks are measurements."
     },
     {
       "id": "T10.4",

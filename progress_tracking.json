@@ -487,9 +487,9 @@
       "id": "T10.6",
       "phase": 10,
       "title": "README, junctions for the three new skills, playbook pointers, ledger hashes",
-      "status": "todo",
-      "commit": null,
-      "next_action": "Close phase 10."
+      "status": "done",
+      "commit": "d820fd4",
+      "next_action": "DONE 2026-12-08: README Skills section covers all eight skills and the benchmark; junctions for the three new skills in the owner's skills folder (all eight now appear in a session's skill list); pointer rows under Pattern BD and a changelog entry in the owner's playbooks library; three lessons in tasks/lessons.md; phase 10 closed."
     }
   ],
   "render_jobs": [

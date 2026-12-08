@@ -8,6 +8,8 @@
 *.exr
 __pycache__/
 *.pyc
+# Drafts of posts and the voice profile stay local until the owner publishes them
+/content/
 # Claude Code's local settings stay out; the project's own skill is kept
 .claude/*
 !.claude/skills/
